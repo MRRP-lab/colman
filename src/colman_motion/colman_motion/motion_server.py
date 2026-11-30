@@ -17,7 +17,12 @@ from std_srvs.srv import Trigger
 
 from colman_interfaces.action import MovePose, MoveTo, Pick, Place
 from colman_motion.arm_control import ArmControl
-from colman_motion.geometry import cube_yaw_in_tool, tool_yaw_to_square, yawed
+from colman_motion.geometry import (
+    cube_yaw_in_tool,
+    tool_yaw_to_cube,
+    tool_yaw_to_square,
+    yawed,
+)
 from colman_motion.robot_ready import wait_for_robot
 from colman_motion.scene_manager import SceneManager
 from colman_motion.servo_gripper_control import ServoGripperControl
@@ -327,6 +332,17 @@ class MotionServer(Node):
                 tag_translation.z + self.arm.profile.approach_offset_m,
             )
 
+            # Flat jaws must close square on the cube, so the tool is turned to the
+            # cube's yaw (a quarter turn is the same cube). A suction cup is round and
+            # keeps the tool as it was.
+            pick_orientation = EE_DOWN
+            if self.arm.profile.squares_cube:
+                turn = tool_yaw_to_cube(quaternion_of(tag_pose.rotation))
+                pick_orientation = yawed(EE_DOWN, turn)
+                self.get_logger().info(
+                    f"Turning the tool {turn:.0f} degrees to line up with the cube"
+                )
+
             # Both poses are solved on one IK branch, so the drop is a short straight
             # move and not a large sweep of the arm.
             pair = self.arm.vertical_pair(
@@ -334,7 +350,7 @@ class MotionServer(Node):
                 pick_translation[1],
                 pick_translation[2],
                 approach_translation[2],
-                EE_DOWN,
+                pick_orientation,
             )
             if pair is None:
                 return self.fail(
