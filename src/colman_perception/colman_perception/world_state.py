@@ -6,6 +6,7 @@ import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from apriltag_msgs.msg import AprilTagDetectionArray
+from colman_description.tools import tip_link
 from geometry_msgs.msg import TransformStamped
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -113,6 +114,9 @@ def rotation_of(transform):
 class WorldState(Node):
     def __init__(self):
         super().__init__("world_state")
+        # The tool point follows the gripper: the vacuum nozzle's, or the jaw gripper's.
+        self.declare_parameter("gripper_type", "vacuum")
+        self.tip_frame = tip_link(self.get_parameter("gripper_type").value)
         self.buffer = Buffer()
         self.listener = TransformListener(self.buffer, self)
         self.broadcaster = TransformBroadcaster(self)
@@ -241,7 +245,7 @@ class WorldState(Node):
         return position
 
     def grab(self):
-        tip = self.lookup(TIP_FRAME)
+        tip = self.lookup(self.tip_frame)
         if tip is None or not self.belief:
             self.get_logger().warn("vacuum on, no cube known near the tip")
             return
@@ -292,7 +296,7 @@ class WorldState(Node):
         self.get_logger().info(f"released {tag_frame}")
 
     def held_pose(self):
-        tip = self.lookup(TIP_FRAME)
+        tip = self.lookup(self.tip_frame)
         if tip is None:
             return None
         _, offset, rotation_offset = self.held
@@ -412,7 +416,7 @@ class WorldState(Node):
         wrist_usable = self.arm_still(now)
         camera_alive = self.camera_alive(now)
         poses, states, settled, fresh = {}, {}, {}, {}
-        tip = self.lookup(TIP_FRAME)
+        tip = self.lookup(self.tip_frame)
         known = tip is not None and self.arm_known(now)
         hides = self.arm_hides(position_of(tip) if known else None)
         self.hides = hides

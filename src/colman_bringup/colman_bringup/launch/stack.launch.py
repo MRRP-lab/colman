@@ -76,6 +76,7 @@ def generate_launch_description():
                 package="colman_perception",
                 executable="world_state",
                 output="screen",
+                parameters=[{"gripper_type": gripper_type}],
             ),
             # Motion server, after the driver has had time to come up
             TimerAction(

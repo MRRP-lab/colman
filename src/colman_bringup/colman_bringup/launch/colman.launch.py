@@ -84,7 +84,9 @@ def generate_launch_description():
         package="colman_perception",
         executable="world_state",
         output="screen",
-        parameters=[{"use_sim_time": LaunchConfiguration("sim")}],
+        parameters=[
+            {"use_sim_time": LaunchConfiguration("sim"), "gripper_type": gripper_type}
+        ],
         condition=IfCondition(LaunchConfiguration("apriltag")),
     )
 

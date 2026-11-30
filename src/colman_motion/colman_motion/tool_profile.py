@@ -1,0 +1,102 @@
+"""Per-gripper tool point, pick and place heights and jaw states.
+
+Heights are relative to the exact cube top (the tag plane): the pick lowers the tool
+point to tag_z - ee_offset_m, a place releases at top_z + drop_offset_m.
+
+vacuum: unchanged from before this module existed.
+
+custom (jaw gripper), tool point gripper_tip_link = the middle of the flat pads with
+the jaws at a 50 mm gap (DERIVED from the meshes, see colman.urdf.xacro). A cube is
+50 mm, so its middle is 25 mm below its top. The tool is stopped 5 mm above the cube's
+middle (ASSUMED safety margin): the fingertips then reach 19 mm below the tool point,
+that is 11 mm above the table at the moment the jaws touch the cube, and the pads
+still cover the cube's face from 13 mm below its middle to its top. 5 mm high is the
+conservative direction; low would put the fingertips into the table.
+"""
+
+from dataclasses import dataclass
+
+from colman_description.tools import tip_link
+from colman_description.workcell import CUBE_SIZE_M
+
+OPEN_JAW_RAD = -2.735  # servotodrivegear fully open: 79.5 mm between the pads
+HELD_JAW_RAD = -1.084  # servotodrivegear with the pads 50 mm apart (on a cube)
+JAW_JOINT = "servotodrivegear"
+
+CUSTOM_GRASP_ABOVE_MIDDLE_M = 0.005
+CUSTOM_DROP_CLEARANCE_M = 0.003  # the cube is let go this far above what it sits on
+
+VACUUM_TOUCH_LINKS = [
+    "vacuum_tip_link",
+    "vacuum_nozzle_link",
+    "vacuum_mount_link",
+    "wrist_3_link",
+    "wrist_2_link",
+    "camera_adapter_link",
+]
+CUSTOM_TOUCH_LINKS = [
+    "gripper_tip_link",
+    "gripper_base",
+    "left_gear",
+    "right_gear",
+    "left_arm_bottom",
+    "right_arm_bottom",
+    "bottom_stick_left",
+    "bottom_stick_right",
+    "top_stick_left",
+    "top_stick_right",
+    "drive_gear",
+    "wrist_3_link",
+    "wrist_2_link",
+    "camera_adapter_link",
+]
+
+
+@dataclass(frozen=True)
+class ToolProfile:
+    tip_link: str
+    approach_offset_m: float  # pick approach, above the cube top
+    ee_offset_m: float  # the tool point is this far below the cube top when picking
+    drop_offset_m: float  # the tool point is this far above the top of what it sits on
+    place_approach_offset_m: float  # above the drop point
+    held_cube_z_m: float  # held cube's centre below the tool point, along tool z
+    touch_links: tuple
+    open_jaws: dict  # joint values to plan with while the jaws are open (or None)
+    held_jaws: dict  # ... while they are closed on a cube (or None)
+    squares_cube: bool  # the jaws turn a held cube square with the tool
+
+
+VACUUM = ToolProfile(
+    tip_link=tip_link("vacuum"),
+    approach_offset_m=0.1,
+    ee_offset_m=0.01,
+    drop_offset_m=CUBE_SIZE_M,
+    place_approach_offset_m=0.05,
+    held_cube_z_m=CUBE_SIZE_M / 2,
+    touch_links=tuple(VACUUM_TOUCH_LINKS),
+    open_jaws=None,
+    held_jaws=None,
+    squares_cube=False,
+)
+
+CUSTOM = ToolProfile(
+    tip_link=tip_link("custom"),
+    approach_offset_m=0.1,
+    ee_offset_m=CUBE_SIZE_M / 2 - CUSTOM_GRASP_ABOVE_MIDDLE_M,
+    drop_offset_m=CUBE_SIZE_M / 2
+    + CUSTOM_GRASP_ABOVE_MIDDLE_M
+    + CUSTOM_DROP_CLEARANCE_M,
+    place_approach_offset_m=0.05,
+    held_cube_z_m=CUSTOM_GRASP_ABOVE_MIDDLE_M,
+    touch_links=tuple(CUSTOM_TOUCH_LINKS),
+    open_jaws={JAW_JOINT: OPEN_JAW_RAD},
+    held_jaws={JAW_JOINT: HELD_JAW_RAD},
+    squares_cube=True,
+)
+
+PROFILES = {"vacuum": VACUUM, "custom": CUSTOM}
+
+
+def profile_for(gripper_type):
+    """The profile of this gripper_type; the vacuum's if it is not known."""
+    return PROFILES.get(gripper_type, VACUUM)

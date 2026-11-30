@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).parent
+GRIPPER_TYPE = os.environ.get("COLMAN_GRIPPER_TYPE", "vacuum")  # vacuum or custom
 STARTUP_TIMEOUT_S = 180
 GOAL_TIMEOUT_S = 240
 
@@ -84,12 +85,16 @@ def stack(tmp_path_factory):
             ],
         )  # fmt: skip
         stack.start("fake_tags", [sys.executable, str(HERE / "fake_tags.py")])
+        if GRIPPER_TYPE == "custom":  # simulated jaws: send_commands defaults to false
+            stack.start(
+                "servo_gripper", ["ros2", "run", "colman_motion", "servo_gripper"]
+            )
         time.sleep(20)  # the motion server waits for the arm to be ready
         stack.start(
             "motion_server",
             [
                 "ros2", "launch", "colman_motion", "motion_server.launch.py",
-                "gripper_type:=vacuum",
+                f"gripper_type:={GRIPPER_TYPE}",
             ],
         )  # fmt: skip
         yield stack

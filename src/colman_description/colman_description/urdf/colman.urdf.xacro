@@ -76,6 +76,20 @@
       <child link="$(arg prefix)gripper_base"/>
       <origin xyz="0 0 ${'0.02' if '$(arg use_camera)' == 'true' else '0'}" rpy="${pi/2} 0 0"/>
     </joint>
+    <!-- Tool point of the jaw gripper: the centre of the grasp, where a 50 mm cube sits
+         once the jaws have closed on it. DERIVED from the collision meshes in
+         gripper_description with the jaws at the 50 mm gap: the flat inner pads span
+         y 0.1682..0.2044 m of gripper_base (middle 0.1863), centred in x (-0.001) and
+         in z (+0.0005) to within 1 mm. The frame is aligned with tool0 (rotated back
+         by the mount's pi/2 about x), so its z axis points down the jaws, as
+         vacuum_tip_link's does. Fully closed (no cube) the fingertips are another
+         13 mm further out; fully open they are 18.5 mm back from this point. -->
+    <link name="$(arg prefix)gripper_tip_link"/>
+    <joint name="$(arg prefix)gripper_tip_joint" type="fixed">
+      <parent link="$(arg prefix)gripper_base"/>
+      <child link="$(arg prefix)gripper_tip_link"/>
+      <origin xyz="0 0.186 0" rpy="${-pi/2} 0 0"/>
+    </joint>
   </xacro:if>
   <xacro:if value="${'$(arg gripper_type)' == 'robotiq'}">
     <xacro:robotiq_gripper name="$(arg name)" prefix="$(arg prefix)" parent="$(arg prefix)gripper_mount_link" include_ros2_control="false">

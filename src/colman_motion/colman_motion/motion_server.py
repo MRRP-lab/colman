@@ -210,21 +210,23 @@ class MotionServer(Node):
         grasped, so it is left out; the four quarter turns are tried either way.
         """
         self.arm.attach_cube()
+        self.arm.set_jaws(self.arm.profile.held_jaws)
         self.keep_clear([place_location])
         try:
             tag_pose, error = self.find_tag(goal_handle, feedback, place_location)
             if error:
                 return error
             drop = tag_pose.translation
-            drop_off = (drop.x, drop.y, drop.z + DROP_OFFSET_M)
+            drop_off = (drop.x, drop.y, drop.z + self.arm.profile.drop_offset_m)
             pair = self.arm.vertical_pair(
                 drop_off[0],
                 drop_off[1],
                 drop_off[2],
-                drop_off[2] + PLACE_APPROACH_OFFSET_M,
+                drop_off[2] + self.arm.profile.place_approach_offset_m,
                 EE_DOWN,
             )
         finally:
+            self.arm.set_jaws(self.arm.profile.open_jaws)
             self.arm.detach_cube()
             self.keep_clear([tag_frame])
         if pair is None:
@@ -306,6 +308,7 @@ class MotionServer(Node):
             # Nothing is held, so no cube is modelled while picking, and the column
             # being picked from is not an obstacle the arm may not touch.
             self.arm.detach_cube()
+            self.arm.set_jaws(self.arm.profile.open_jaws)
             self.keep_clear([tag_frame])
 
             tag_pose, error = self.find_tag(goal_handle, feedback, tag_frame)
@@ -316,12 +319,12 @@ class MotionServer(Node):
             pick_translation = (
                 tag_translation.x,
                 tag_translation.y,
-                tag_translation.z - EE_OFFSET_M,
+                tag_translation.z - self.arm.profile.ee_offset_m,
             )
             approach_translation = (
                 tag_translation.x,
                 tag_translation.y,
-                tag_translation.z + APPROACH_OFFSET_M,
+                tag_translation.z + self.arm.profile.approach_offset_m,
             )
 
             # Both poses are solved on one IK branch, so the drop is a short straight
@@ -366,7 +369,12 @@ class MotionServer(Node):
             if not self.vacuum.grasp():
                 return self.fail(goal_handle, result, "Vacuum grasp failed")
             time.sleep(GRASP_DWELL_S)
-            self.held_yaw = cube_yaw_in_tool(quaternion_of(tag_pose.rotation), tool)
+            self.arm.set_jaws(self.arm.profile.held_jaws)
+            if self.arm.profile.squares_cube:
+                # Flat jaws turn the cube square with the tool as they close.
+                self.held_yaw = 0.0
+            else:
+                self.held_yaw = cube_yaw_in_tool(quaternion_of(tag_pose.rotation), tool)
 
             self.stage(goal_handle, feedback, "retreating")
             if not self.arm.go_straight(*approach_translation, tool, self.arm.fast):
@@ -395,6 +403,7 @@ class MotionServer(Node):
             # The cube is part of the arm from here until it is released, including
             # a move out of the overhead camera's view.
             self.arm.attach_cube()
+            self.arm.set_jaws(self.arm.profile.held_jaws)
             if location:
                 self.keep_clear([location])
 
@@ -415,7 +424,7 @@ class MotionServer(Node):
                 drop_off = (
                     drop_pose.x,
                     drop_pose.y,
-                    drop_pose.z + DROP_OFFSET_M,
+                    drop_pose.z + self.arm.profile.drop_offset_m,
                 )
             else:
                 position = goal_handle.request.position
@@ -424,7 +433,7 @@ class MotionServer(Node):
             drop_off_approach = (
                 drop_off[0],
                 drop_off[1],
-                drop_off[2] + PLACE_APPROACH_OFFSET_M,
+                drop_off[2] + self.arm.profile.place_approach_offset_m,
             )
 
             pair = self.arm.vertical_pair(
@@ -452,6 +461,7 @@ class MotionServer(Node):
             if not self.vacuum.release():
                 return self.fail(goal_handle, result, "Vacuum release failed")
             self.arm.detach_cube()
+            self.arm.set_jaws(self.arm.profile.open_jaws)
             time.sleep(RELEASE_DWELL_S)
 
             self.stage(goal_handle, feedback, "retreating")
@@ -500,7 +510,7 @@ def main():
         for sig in SIGNALS:
             signal.signal(sig, on_signal)
 
-        arm = ArmControl(ur)
+        arm = ArmControl(ur, requested_gripper_type())
         scene = SceneManager(ur)
         tag = TagLookup()
         if requested_gripper_type() == "custom":
