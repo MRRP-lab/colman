@@ -33,6 +33,7 @@ check-overhead-pose-against-touched-points = "ros2 run colman_perception check_o
 motion = "ros2 launch colman_motion motion_server.launch.py gripper_type:=vacuum"
 gripper = "ros2 run colman_motion servo_gripper"
 gripper-live = "ros2 run colman_motion servo_gripper --ros-args -p send_commands:=true"
+motion-custom = "ros2 launch colman_motion motion_server.launch.py gripper_type:=custom"
 demo = "ros2 run colman_motion pick_and_place"
 demo-turns = "ros2 launch colman_motion demo.launch.py demo:=demo_turns"
 demo-choose = "ros2 launch colman_motion demo.launch.py demo:=demo_choose"

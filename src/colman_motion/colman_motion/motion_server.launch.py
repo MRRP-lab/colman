@@ -42,6 +42,7 @@ def generate_launch_description():
         parameters=[
             moveit_config.to_dict(),
             {"use_sim_time": False},
+            {"gripper_type": gripper_type},
         ],
     )
 

@@ -20,6 +20,7 @@ from colman_motion.arm_control import ArmControl
 from colman_motion.geometry import cube_yaw_in_tool, tool_yaw_to_square, yawed
 from colman_motion.robot_ready import wait_for_robot
 from colman_motion.scene_manager import SceneManager
+from colman_motion.servo_gripper_control import ServoGripperControl
 from colman_motion.tag_lookup import TagLookup
 from colman_motion.vacuum_control import VacuumControl
 from colman_motion.world_scene import WorldScene
@@ -346,6 +347,11 @@ class MotionServer(Node):
                 if error:
                     return self.fail(goal_handle, result, error)
 
+            # A jaw gripper must be open before it comes down around the cube.
+            open_gripper = getattr(self.vacuum, "open_for_pick", None)
+            if open_gripper is not None and not open_gripper():
+                return self.fail(goal_handle, result, "Could not open the gripper")
+
             self.stage(goal_handle, feedback, "approaching")
             if not self.arm.move_to_state(approach_state, self.arm.fast):
                 return self.fail(goal_handle, result, "Approach failed")
@@ -473,6 +479,16 @@ def on_signal(signum, frame):
     raise KeyboardInterrupt
 
 
+def requested_gripper_type():
+    """The `gripper_type` launch parameter, "vacuum" when it is not given."""
+    node = rclpy.create_node("gripper_type_lookup")
+    try:
+        node.declare_parameter("gripper_type", "vacuum")
+        return node.get_parameter("gripper_type").value
+    finally:
+        node.destroy_node()
+
+
 def main():
     for sig in SIGNALS:
         signal.signal(sig, on_signal)
@@ -487,7 +503,10 @@ def main():
         arm = ArmControl(ur)
         scene = SceneManager(ur)
         tag = TagLookup()
-        vacuum = VacuumControl()
+        if requested_gripper_type() == "custom":
+            vacuum = ServoGripperControl()
+        else:
+            vacuum = VacuumControl()
         world = WorldScene(scene)
         motion = MotionServer(arm, tag, vacuum, world)
 
