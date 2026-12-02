@@ -114,7 +114,7 @@ arguments.
 4. `fit_overhead_pose_to_touched_points <capture stem> touched_points.yaml
    mark_pixels.yaml <start pose> <out.yaml>`
 5. Score it with `check_overhead_pose_against_touched_points` (or
-   `pixi run check-overhead-pose-against-touched-points`) on a second set of touches that
+   `pixi run calib-check-overhead-pose`) on a second set of touches that
    was not used in the fit.
 
 ### Wrist camera mount from grid views

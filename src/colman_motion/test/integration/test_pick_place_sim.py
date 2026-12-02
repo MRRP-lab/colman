@@ -3,7 +3,7 @@
 Starts the UR driver in mock-hardware mode, the motion server (MoveIt, planning, the
 vacuum IO) and a fake AprilTag publisher, then sends real /pick and /place goals. No
 Gazebo and no display are needed. It runs with the rest of `colcon test` in CI, and on
-its own with `pixi run test-integration`.
+its own with `pixi run test`.
 
 Everything runs in its own ROS domain with DDS limited to localhost, so it cannot reach
 a real arm or another developer's stack on the same network.

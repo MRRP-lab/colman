@@ -5,7 +5,7 @@ A repeatable reliability run for the real UR3e. It is not part of CI. `scripts/h
 ## Setup
 
 1. Cube stacks laid out as the demo expects, tags `tag_1` (place target) and `tag_2` (cube to pick) on the table and visible to the overhead camera with the arm at home.
-2. Start the stack (`pixi run stack`, or `pixi run motion`, `pixi run driver`, `pixi run overhead`/`detect`, `pixi run speak` separately). The driver supervisor must be running for the recovery step.
+2. Start the stack (`pixi run stack`, or `pixi run motion`, `pixi run driver`, `pixi run overhead-camera`, `camera`, `detector`, `world-state`, `pixi run speak` separately). The driver supervisor must be running for the recovery step.
 3. Read the plan first. It sends nothing:
 
 ```bash
@@ -26,7 +26,7 @@ Useful flags: `--skip STEP` (repeatable, e.g. `--skip driver_recovery`), `--tags
 - Clear the workspace. The stop test deliberately halts the arm mid-move.
 - The first failed step ends the run and calls `/stop`. Ctrl+C also calls `/stop`. After an abort, check the arm and call `/resume` yourself before running anything else.
 - The driver step asks you to kill the driver by hand; type `skip` at the prompt to skip it.
-- Tests for the tool itself run offline: `pixi run test-hil`.
+- Tests for the tool itself run offline: `pixi run test`.
 
 ## Steps
 

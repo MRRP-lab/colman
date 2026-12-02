@@ -116,7 +116,7 @@ The current motion demo:
 10. Moves to a destination.
 11. Releases the vacuum.
 
-That sequence is still available as a standalone demo (`pixi run demo`), alongside `demo-turns`, `demo-choose` and `demo-circle`.
+That sequence is still available as a standalone demo (`pixi run demo-pick-place`, with the motion server running); `pixi run demo demo:=demo_turns` (or `demo_choose`, `demo_circle`, `demo_obstacle`) runs the others.
 
 For other nodes, `motion_server.py` (`pixi run motion`) exposes the same behaviour as ROS interfaces:
 
@@ -158,7 +158,7 @@ Both detectors run with `threads: 8` and `decimate: 3.0`. Large images only reac
 AprilTag detection is provided by the external `apriltag_ros` package. The AprilTag launch file remaps the camera input:
 
 - `apriltag.launch.py`: takes `camera:=wrist` (default, node `apriltag`, `apriltag.yaml`, `/oakd_pro` topics) or `camera:=overhead` (node `apriltag_overhead`, `apriltag_overhead.yaml`, `/overhead` topics)
-- `overhead.launch.py` (`pixi run overhead`): runs `camera_publisher` with `camera:=overhead` (4K, 30 fps), publishes the `base_link` to `overhead_camera_optical_frame` static transform from `colman_perception/config/overhead_camera_pose_in_base_link.yaml` (the touch-off fit from `camera_pose_calibration/`), and starts the overhead detector. Its tags are named `ovh_tag_N`. At 1.8 m a 39.2 mm tag is only about 63 px wide at 4K (about 30 px at 1080p), so the overhead camera runs at 4K. The detector's depth from tag size reads about 3 cm low, which `overhead_correction.py` corrects with a linear fit; refit it if the tag size, the camera pose or the camera's exposure changes.
+- `overhead.launch.py` (`pixi run overhead-camera`, plus `pixi run overhead-detector` for the tags): runs `camera_publisher` with `camera:=overhead` (4K, 30 fps), publishes the `base_link` to `overhead_camera_optical_frame` static transform from `colman_perception/config/overhead_camera_pose_in_base_link.yaml` (the touch-off fit from `camera_pose_calibration/`), and starts the overhead detector. Its tags are named `ovh_tag_N`. At 1.8 m a 39.2 mm tag is only about 63 px wide at 4K (about 30 px at 1080p), so the overhead camera runs at 4K. The detector's depth from tag size reads about 3 cm low, which `overhead_correction.py` corrects with a linear fit; refit it if the tag size, the camera pose or the camera's exposure changes.
 
 The detector config (`colman_perception/config/apriltag.yaml`) registers tag IDs 1 to 8 at 39.2 mm. The motion code finds objects by TF frame names such as:
 
@@ -237,7 +237,7 @@ Saying "stop", "halt", "freeze", "cancel", "abort", "hold still", "stay still", 
 
 ## Operating the real arm
 
-`pixi run stack` starts everything for the voice-controlled arm (see "Overall startup flow"). It can also be run as separate processes, each its own pixi task, started in this order: `driver`, `motion`, `detect` (camera, `world_state` and the wrist AprilTag detector), `overhead`, then optionally `image-view`. Only one driver may hold the robot, because a second one fails with `speed_slider_mask is currently controlled by another RTDE client`. For a manual pick, send `ros2 action send_goal --feedback /pick colman_interfaces/action/Pick "{frame: tag_1}"`, then `/place` or `/release`. A pick that succeeds leaves the cube held, and the next pick is refused until it is placed or released.
+`pixi run stack` starts everything for the voice-controlled arm (see "Overall startup flow"). It can also be run as separate processes, each its own pixi task, started in this order: `driver`, `motion`, `camera`, `world-state`, `detector`, `overhead-camera`, `overhead-detector`, then optionally `pixi run rqt_image_view`. Only one driver may hold the robot, because a second one fails with `speed_slider_mask is currently controlled by another RTDE client`. For a manual pick, send `ros2 action send_goal --feedback /pick colman_interfaces/action/Pick "{frame: tag_1}"`, then `/place` or `/release`. A pick that succeeds leaves the cube held, and the next pick is refused until it is placed or released.
 
 ---
 
@@ -252,7 +252,7 @@ Saying "stop", "halt", "freeze", "cancel", "abort", "hold still", "stay still", 
 | Kokoro speech output | Publishes `std_msgs/msg/Bool` on `tts_speaking` | Indicates when speech playback is active |
 | Camera publisher | Publishes `sensor_msgs/msg/Image` | RGB/stereo camera images |
 | Camera publisher | Publishes `sensor_msgs/msg/CameraInfo` | The camera's factory lens intrinsics (focal length, principal point, distortion) |
-| YOLO node (optional; `pixi run -e yolo sim-yolo`) | Subscribes to `/oakd_pro/rgb/image` | Runs object detection |
+| YOLO node (optional; `pixi run -e yolo sim yolo:=true`) | Subscribes to `/oakd_pro/rgb/image` | Runs object detection |
 | YOLO node (optional) | Publishes `/yolo/annotated` | Annotated image visualization |
 | AprilTag node | Subscribes to camera image/camera info | Detects AprilTags |
 | AprilTag/TF | Publishes TF frames | Makes tag locations available to motion code |

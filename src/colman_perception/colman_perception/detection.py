@@ -15,7 +15,7 @@ class DetectionNode(Node):
         if YOLO is None:
             raise RuntimeError(
                 "YOLO needs the optional ultralytics package. "
-                "Run it in the yolo environment: pixi run -e yolo sim-yolo"
+                "Run it in the yolo environment: pixi run -e yolo sim yolo:=true"
             )
 
         # convert between ros images and opencv images

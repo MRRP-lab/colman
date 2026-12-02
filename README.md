@@ -136,9 +136,10 @@ All commands run from the repository root. See every task with `pixi task list`.
 ### Simulation
 
 ```bash
-pixi run sim                 # Gazebo + MoveIt + the simulated UR3e
-pixi run sim-depth           # ... with the depth camera
-pixi run -e yolo sim-yolo    # ... with YOLO (optional; installs AGPL-3.0 ultralytics)
+pixi run sim                      # Gazebo + MoveIt + the simulated UR3e
+pixi run sim depth:=true          # ... with the depth camera
+pixi run -e yolo sim yolo:=true   # ... with YOLO (optional; installs AGPL-3.0 ultralytics)
+pixi run sim depth:=true world:=$PWD/src/colman_gazebo/colman_gazebo/worlds/world_with_apriltag_20_panel.sdf   # ... with the 20-tag panel world
 ```
 
 ### Voice and LLM only, no arm
@@ -172,8 +173,8 @@ pixi run stack               # driver, cameras, detectors, world_state, motion, 
 
 Stay at the robot with the pendant's emergency stop in hand. If the stack is hard to start in one go,
 run the pieces in separate terminals, in this order: `pixi run driver`, `pixi run motion`,
-`pixi run detect`, `pixi run overhead`, `pixi run speak`, then
-`ros2 run colman_audio_input speech_to_text` and `pixi run llm`. Only one driver may hold the
+`pixi run camera`, `pixi run world-state`, `pixi run detector`, `pixi run overhead-camera`,
+`pixi run overhead-detector`, `pixi run speak`, `pixi run mic` and `pixi run llm`. Only one driver may hold the
 robot: a second fails with `speed_slider_mask is currently controlled by another RTDE
 client`.
 
@@ -191,31 +192,36 @@ released (`ros2 service call /release std_srvs/srv/Trigger`).
 
 ## 6. Task reference
 
-Every command above is a pixi task defined in [`pixi.toml`](pixi.toml).
+Every command above is a pixi task defined in [`pixi.toml`](pixi.toml). Extra arguments are
+appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=true` work.
 
 | Group | Task | What it does |
 | --- | --- | --- |
+| **Whole environment** | `stack` | Whole voice-controlled pipeline |
+| | `stack-dry` | Same without the arm driver, with `dry_run:=true` |
+| | `sim` | Gazebo with the UR3e. `depth:=true` adds the depth camera, `world:=<file>` picks a world, and `pixi run -e yolo sim yolo:=true` adds YOLO |
+| **One per node** | `driver` | Driver supervisor that recovers the UR arm in place |
+| | `camera` | Wrist camera publisher (`camera_publisher`) |
+| | `detector` | Wrist AprilTag detector |
+| | `world-state` | `world_state`: fuses both cameras into the table state |
+| | `overhead-camera` | Overhead camera and its `base_link` transform |
+| | `overhead-detector` | Overhead AprilTag detector |
+| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place` |
+| | `mic` | Speech-to-text node; `-p input_device:=<name or index>` picks another microphone |
+| | `speak` | Kokoro text-to-speech node |
+| | `llm` | LLM node |
+| **Arm services** | `stop`, `resume` | Call `/stop` and `/resume` |
+| **Demos** | `demo` | A standalone motion demo: `pixi run demo demo:=demo_circle` (`demo_turns`, `demo_choose`, `demo_circle` or `demo_obstacle`) |
+| | `demo-pick-place` | Pick and place client; needs the motion server running |
+| **Calibration** | `calib-capture-touched-circles`, `calib-score-wrist-mounts`, `calib-check-overhead-pose` | Checks for the camera fits. See [`camera_pose_calibration/README.md`](camera_pose_calibration/README.md) |
 | **Build** | `build` | `colcon build --symlink-install --base-paths src` |
 | | `clean` | Remove `build/`, `install/` and `log/` |
-| **Simulation** | `sim`, `sim-depth`, `sim-yolo` | Gazebo with the UR3e, optionally with depth or YOLO. `sim-yolo` is only in the optional `yolo` environment: `pixi run -e yolo sim-yolo` |
-| | `sim-apriltag-20-panel` | Gazebo with a 20-tag panel world |
-| | `mock` | UR driver with mock hardware (no robot) |
-| **Real arm** | `stack` | Whole voice-controlled pipeline |
-| | `stack-dry` | Same without the arm driver, with `dry_run:=true` |
-| | `driver` | Driver supervisor that recovers the UR arm in place |
-| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place` |
-| | `stop`, `resume` | Call `/stop` and `/resume` |
-| **Perception** | `detect` | `camera_publisher`, `world_state` and the wrist AprilTag detector |
-| | `overhead` | Overhead camera, its transform and its AprilTag detector |
-| | `image-view`, `graph` | `rqt_image_view`, `rqt_graph` |
-| **Voice** | `speak` | Kokoro text-to-speech node |
-| | `llm` | LLM node |
-| **Demos** | `demo`, `demo-turns`, `demo-choose`, `demo-circle`, `demo-obstacle` | Standalone motion demonstrations |
-| **Calibration** | `record-wrist-hand-eye-samples`, `solve-wrist-mount-from-hand-eye-samples`, `capture-wrist-table-edge-views`, `capture-wrist-views-of-touched-circles`, `score-wrist-mounts-against-touched-circles`, `check-overhead-pose-against-touched-points` | See [`camera_pose_calibration/README.md`](camera_pose_calibration/README.md) |
-| **Testing** | `test-integration` | Motion-level integration test against mock hardware |
-| | `hil-check`, `test-hil` | Hardware-in-the-loop runner and its unit tests |
+| **Testing** | `test` | Motion server against mock UR hardware, plus the hil-check script's own tests. No arm needed |
+| | `hil-check` | Hardware-in-the-loop run on the real arm. Needs you at the robot |
 | **Code style** | `fmt`, `lint` | `ruff format` and `ruff check --fix` on `src/` and `scripts/` |
-| **Inspection** | `node-list`, `topic-list`, `gz-list` | `ros2 node list`, `ros2 topic list`, `gz topic -l` |
+
+To inspect a running system use the tools directly, for example `pixi run ros2 topic list`,
+`pixi run rqt_image_view` or `pixi run rqt_graph`.
 
 ## 7. Packages
 
@@ -378,9 +384,9 @@ table. The map, the numbers and how they were computed are in
 | --- | --- |
 | Lint and format | `pixi run lint`, `pixi run fmt` (`ruff`, rules `E`, `F`, `I`) |
 | Unit tests | `pixi run colcon test --event-handlers console_direct+ --pytest-args -k "not flake8 and not pep257"` |
-| Integration test | `pixi run test-integration`: the real motion server and MoveIt against mock UR hardware and fake tags, with no Gazebo or display |
+| Integration test | `pixi run test`: the real motion server and MoveIt against mock UR hardware and fake tags, with no Gazebo or display |
 | Hardware in the loop | `pixi run hil-check --dry-run`, then `pixi run hil-check --i-am-at-the-robot --cycles 3`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
-| Runner self-test | `pixi run test-hil` |
+| Runner self-test | included in `pixi run test` |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests:
 a `lint` job (`ruff format --check` and `ruff check` on `src/`) and a `build` job (build,
@@ -419,7 +425,7 @@ are skipped because they disagree with `ruff`'s formatting.
 | Duplicate replies | Nodes from an earlier run are still alive. `pkill -f 'llm_node\|kokoro_tts\|speech_to_text'`. |
 | `speed_slider_mask is currently controlled by another RTDE client` | A second driver is holding the robot. Stop it. |
 | Next pick fails with "Already holding" | A place failed after a pick and the vacuum still holds the cube. `ros2 service call /release std_srvs/srv/Trigger`. |
-| The robot says it can't see the table, or won't move | `/world_state` is missing or stale: check `pixi run overhead` is running and the overhead camera is plugged in. |
+| The robot says it can't see the table, or won't move | `/world_state` is missing or stale: check `pixi run overhead-camera` is running and the overhead camera is plugged in. |
 | The robot says a cube is out of reach | It is outside the reach map. Move the cube nearer the middle of the table. |
 | The microphone does nothing or listens to the wrong device | The stack finds the mic by name (`TONOR`). For another mic run `pixi run stack mic:=<name or index>`; list devices with `python -m sounddevice`. |
 | Camera images are dropped between processes | The pixi activation sets the Fast DDS shared-memory profile. Run through `pixi run`, not a bare shell. |
@@ -462,7 +468,7 @@ colman/
 1. Branch from `main` and open a pull request. CI must pass.
 2. Format and lint with `pixi run fmt` and `pixi run lint` before pushing.
 3. Add or update tests with the change. `colman_llm`, `colman_perception` and
-   `colman_motion` have unit tests; motion behaviour is covered by `pixi run test-integration`.
+   `colman_motion` have unit tests; motion behaviour is covered by `pixi run test`.
 4. Keep the docs true. If you change a task, a topic, a parameter or a behaviour described
    here or in `docs/`, change the doc in the same pull request.
 5. Constants that must agree across packages (cube and tag sizes, joint limits, offsets)

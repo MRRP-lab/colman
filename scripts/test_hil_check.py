@@ -1,4 +1,4 @@
-"""Offline tests for hil_check.py. Run: pixi run test-hil"""
+"""Offline tests for hil_check.py. Run: pixi run test"""
 
 import json
 import os
