@@ -173,8 +173,8 @@ pixi run stack               # driver, cameras, detectors, world_state, motion, 
 
 Stay at the robot with the pendant's emergency stop in hand. If the stack is hard to start in one go,
 run the pieces in separate terminals, in this order: `pixi run driver`, `pixi run motion`,
-`pixi run camera`, `pixi run world-state`, `pixi run detector`, `pixi run overhead-camera`,
-`pixi run overhead-detector`, `pixi run speak`, `pixi run mic` and `pixi run llm`. Only one driver may hold the
+`pixi run camera`, `pixi run camera camera:=overhead`, `pixi run world-state`, `pixi run detector`,
+`pixi run detector camera:=overhead`, `pixi run speak`, `pixi run mic` and `pixi run llm`. Only one driver may hold the
 robot: a second fails with `speed_slider_mask is currently controlled by another RTDE
 client`.
 
@@ -201,27 +201,24 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | | `stack-dry` | Same without the arm driver, with `dry_run:=true` |
 | | `sim` | Gazebo with the UR3e. `depth:=true` adds the depth camera, `world:=<file>` picks a world, and `pixi run -e yolo sim yolo:=true` adds YOLO |
 | **One per node** | `driver` | Driver supervisor that recovers the UR arm in place |
-| | `camera` | Wrist camera publisher (`camera_publisher`) |
-| | `detector` | Wrist AprilTag detector |
+| | `camera` | A camera publisher and an image window showing it. `camera:=overhead` picks the overhead camera (default `wrist`), `viewer:=false` skips the window |
+| | `detector` | AprilTag detector; `camera:=overhead` picks the overhead camera (default `wrist`) |
 | | `world-state` | `world_state`: fuses both cameras into the table state |
-| | `overhead-camera` | Overhead camera and its `base_link` transform |
-| | `overhead-detector` | Overhead AprilTag detector |
 | | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place` |
 | | `mic` | Speech-to-text node; `-p input_device:=<name or index>` picks another microphone |
 | | `speak` | Kokoro text-to-speech node |
 | | `llm` | LLM node |
 | **Arm services** | `stop`, `resume` | Call `/stop` and `/resume` |
-| **Demos** | `demo` | A standalone motion demo: `pixi run demo demo:=demo_circle` (`demo_turns`, `demo_choose`, `demo_circle` or `demo_obstacle`) |
-| | `demo-pick-place` | Pick and place client; needs the motion server running |
-| **Calibration** | `calib-capture-touched-circles`, `calib-score-wrist-mounts`, `calib-check-overhead-pose` | Checks for the camera fits. See [`camera_pose_calibration/README.md`](camera_pose_calibration/README.md) |
 | **Build** | `build` | `colcon build --symlink-install --base-paths src` |
 | | `clean` | Remove `build/`, `install/` and `log/` |
 | **Testing** | `test` | Motion server against mock UR hardware, plus the hil-check script's own tests. No arm needed |
-| | `hil-check` | Hardware-in-the-loop run on the real arm. Needs you at the robot |
 | **Code style** | `fmt`, `lint` | `ruff format` and `ruff check --fix` on `src/` and `scripts/` |
 
-To inspect a running system use the tools directly, for example `pixi run ros2 topic list`,
-`pixi run rqt_image_view` or `pixi run rqt_graph`.
+Everything else runs directly: `pixi run ros2 topic list` or `pixi run rqt_graph` to inspect a system,
+`pixi run python scripts/hil_check.py` for the hardware-in-the-loop run on the real arm,
+`pixi run ros2 launch colman_motion demo.launch.py demo:=demo_circle` for a standalone demo, and
+`pixi run ros2 run <package> <tool>` for the camera calibration tools (see
+[`camera_pose_calibration/README.md`](camera_pose_calibration/README.md)).
 
 ## 7. Packages
 
@@ -385,7 +382,7 @@ table. The map, the numbers and how they were computed are in
 | Lint and format | `pixi run lint`, `pixi run fmt` (`ruff`, rules `E`, `F`, `I`) |
 | Unit tests | `pixi run colcon test --event-handlers console_direct+ --pytest-args -k "not flake8 and not pep257"` |
 | Integration test | `pixi run test`: the real motion server and MoveIt against mock UR hardware and fake tags, with no Gazebo or display |
-| Hardware in the loop | `pixi run hil-check --dry-run`, then `pixi run hil-check --i-am-at-the-robot --cycles 3`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
+| Hardware in the loop | `pixi run python scripts/hil_check.py --dry-run`, then `pixi run python scripts/hil_check.py --i-am-at-the-robot --cycles 3`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
 | Runner self-test | included in `pixi run test` |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests:
@@ -425,7 +422,7 @@ are skipped because they disagree with `ruff`'s formatting.
 | Duplicate replies | Nodes from an earlier run are still alive. `pkill -f 'llm_node\|kokoro_tts\|speech_to_text'`. |
 | `speed_slider_mask is currently controlled by another RTDE client` | A second driver is holding the robot. Stop it. |
 | Next pick fails with "Already holding" | A place failed after a pick and the vacuum still holds the cube. `ros2 service call /release std_srvs/srv/Trigger`. |
-| The robot says it can't see the table, or won't move | `/world_state` is missing or stale: check `pixi run overhead-camera` is running and the overhead camera is plugged in. |
+| The robot says it can't see the table, or won't move | `/world_state` is missing or stale: check `pixi run camera camera:=overhead` is running and the overhead camera is plugged in. |
 | The robot says a cube is out of reach | It is outside the reach map. Move the cube nearer the middle of the table. |
 | The microphone does nothing or listens to the wrong device | The stack finds the mic by name (`TONOR`). For another mic run `pixi run stack mic:=<name or index>`; list devices with `python -m sounddevice`. |
 | Camera images are dropped between processes | The pixi activation sets the Fast DDS shared-memory profile. Run through `pixi run`, not a bare shell. |

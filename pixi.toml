@@ -17,18 +17,18 @@ select = ["E", "F", "I"]
 
 [tasks]
 # Whole environment. Extra arguments are appended to the command, e.g.
-# `pixi run stack mic:=2` or `pixi run sim depth:=true`.
+# `pixi run sim depth:=true` or `pixi run stack mic:=2`.
 stack = "ros2 launch colman_bringup stack.launch.py"
 stack-dry = "ros2 launch colman_bringup stack.launch.py dry_run:=true driver:=false"
 sim = "ros2 launch colman_bringup colman.launch.py sim:=true"
 
 # One task per node, for running and debugging it on its own.
 driver = "ros2 run colman_bringup driver_supervisor --ros-args -p robot_ip:=192.168.56.101"
-camera = "ros2 run colman_perception camera_publisher"
-detector = "ros2 launch colman_bringup apriltag.launch.py camera:=wrist"
+# `camera:=overhead` for the overhead camera; opens an image window (`viewer:=false` skips it).
+camera = "ros2 launch colman_bringup camera.launch.py"
+# `camera:=overhead` for the overhead camera.
+detector = "ros2 launch colman_bringup apriltag.launch.py"
 world-state = "ros2 run colman_perception world_state"
-overhead-camera = "ros2 launch colman_bringup overhead.launch.py apriltag:=false"
-overhead-detector = "ros2 launch colman_bringup apriltag.launch.py camera:=overhead"
 motion = "ros2 launch colman_motion motion_server.launch.py gripper_type:=vacuum"
 mic = "ros2 run colman_audio_input speech_to_text --ros-args -p input_device:=TONOR"
 speak = "ros2 run colman_audio_output kokoro_tts"
@@ -38,26 +38,14 @@ llm = "ros2 run colman_llm llm_node"
 stop = "ros2 service call /stop std_srvs/srv/Trigger"
 resume = "ros2 service call /resume std_srvs/srv/Trigger"
 
-# Demos: `pixi run demo demo:=demo_circle` (demo_turns, demo_choose, demo_circle or
-# demo_obstacle) runs a standalone one; demo-pick-place needs the motion server running.
-demo = "ros2 launch colman_motion demo.launch.py demo:=demo_turns"
-demo-pick-place = "ros2 run colman_motion pick_and_place"
-
-# Camera calibration checks; see camera_pose_calibration/README.md.
-calib-capture-touched-circles = "ros2 run colman_motion capture_wrist_views_of_touched_circles camera_pose_calibration/data/wrist_mount_check_with_touched_circle_views"
-calib-score-wrist-mounts = "ros2 run colman_perception score_wrist_mounts_against_touched_circles camera_pose_calibration/data/wrist_mount_check_with_touched_circle_views"
-calib-check-overhead-pose = "ros2 run colman_perception check_overhead_pose_against_touched_points camera_pose_calibration/data/overhead_pose_from_touched_points/overhead_capture camera_pose_calibration/data/overhead_pose_from_touched_points/touched_points_set2_after_table_leg_fix.yaml camera_pose_calibration/results/overhead_camera_pose_in_base_link.yaml --pixels camera_pose_calibration/data/overhead_pose_from_touched_points/circle_centres_in_overhead_image.yaml"
-
 # Development
 build = "colcon build --symlink-install --base-paths src"
 clean = "rm -rf build install log"
 fmt = "ruff format src/ scripts/"
 lint = "ruff check --fix src/ scripts/"
 # Offline tests: the motion server against mock UR hardware (no Gazebo, no arm), and the
-# tests of the hil-check script itself.
+# tests of scripts/hil_check.py.
 test = "pytest -v -s --basetemp=build/integration_logs src/colman_motion/test/integration scripts/test_hil_check.py"
-# Moves the real arm and needs you at it; see docs/hil_checklist.md.
-hil-check = "python scripts/hil_check.py"
 
 [activation.env]
 # Lets large camera images reach other ROS processes; see the comments in the file.

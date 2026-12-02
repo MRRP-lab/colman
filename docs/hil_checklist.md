@@ -5,17 +5,17 @@ A repeatable reliability run for the real UR3e. It is not part of CI. `scripts/h
 ## Setup
 
 1. Cube stacks laid out as the demo expects, tags `tag_1` (place target) and `tag_2` (cube to pick) on the table and visible to the overhead camera with the arm at home.
-2. Start the stack (`pixi run stack`, or `pixi run motion`, `pixi run driver`, `pixi run overhead-camera`, `camera`, `detector`, `world-state`, `pixi run speak` separately). The driver supervisor must be running for the recovery step.
+2. Start the stack (`pixi run stack`, or `pixi run motion`, `pixi run driver`, `pixi run camera`, `pixi run camera camera:=overhead`, `detector`, `world-state`, `pixi run speak` separately). The driver supervisor must be running for the recovery step.
 3. Read the plan first. It sends nothing:
 
 ```bash
-pixi run hil-check --dry-run --cycles 3
+pixi run python scripts/hil_check.py --dry-run --cycles 3
 ```
 
 4. Run for real:
 
 ```bash
-pixi run hil-check --i-am-at-the-robot --cycles 3
+pixi run python scripts/hil_check.py --i-am-at-the-robot --cycles 3
 ```
 
 Useful flags: `--skip STEP` (repeatable, e.g. `--skip driver_recovery`), `--tags tag_1,tag_2,tag_5`, `--pick-tag`, `--place-tag`, `--stop-delay SECONDS`, `--stop-target POSE`, `--speak` (announce progress on `llm_response`), `--results-dir`.
