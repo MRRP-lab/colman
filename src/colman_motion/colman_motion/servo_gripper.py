@@ -102,7 +102,9 @@ class ServoGripper(Node):
                 "Writing commands to the gripper serial port (it sends no feedback)"
             )
         else:
-            self.get_logger().warn("send_commands:=false, gripper is only simulated (nothing is written)")
+            self.get_logger().warn(
+                "send_commands:=false, gripper is only simulated (nothing is written)"
+            )
 
         self.publisher = self.create_publisher(JointState, "/joint_states", 10)
         self.create_timer(1.0 / self.get_parameter("publish_rate").value, self.tick)
