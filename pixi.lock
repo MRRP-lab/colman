@@ -893,7 +893,6 @@ environments:
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-rmw-implementation-2.15.6-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-rmw-implementation-cmake-7.3.3-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-robot-state-publisher-3.3.3-np2py312h2ed9cc7_16.conda
-      - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-robotiq-description-0.0.1-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-base-0.11.0-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-core-0.11.0-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-environment-4.2.1-np2py312h2ed9cc7_16.conda
@@ -2074,7 +2073,6 @@ environments:
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-rmw-implementation-2.15.6-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-rmw-implementation-cmake-7.3.3-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-robot-state-publisher-3.3.3-np2py312h2ed9cc7_16.conda
-      - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-robotiq-description-0.0.1-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-base-0.11.0-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-core-0.11.0-np2py312h2ed9cc7_16.conda
       - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-environment-4.2.1-np2py312h2ed9cc7_16.conda
@@ -24336,30 +24334,6 @@ packages:
   license: BSD-3-Clause
   size: 271262
   timestamp: 1771187763376
-- conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-robotiq-description-0.0.1-np2py312h2ed9cc7_16.conda
-  sha256: dccc4a0cfbab1de83ddf6ba3756886792d0a083cdc3fb6b76b7eb64d38d22e71
-  md5: 1246ad39b6882bb8aeedab9ea2078f9a
-  depends:
-  - python
-  - ros-jazzy-joint-state-publisher-gui
-  - ros-jazzy-launch
-  - ros-jazzy-launch-ros
-  - ros-jazzy-robot-state-publisher
-  - ros-jazzy-ros-workspace
-  - ros-jazzy-rviz2
-  - ros-jazzy-urdf
-  - ros-jazzy-xacro
-  - ros2-distro-mutex 0.14.* jazzy_*
-  - libstdcxx >=14
-  - libgcc >=14
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=14
-  - python_abi 3.12.* *_cp312
-  - numpy >=1.23,<3
-  - ros2-distro-mutex >=0.14.0,<0.15.0a0
-  license: BSD-3-Clause
-  size: 980825
-  timestamp: 1771189883900
 - conda: https://conda.anaconda.org/robostack-jazzy/linux-64/ros-jazzy-ros-base-0.11.0-np2py312h2ed9cc7_16.conda
   sha256: 16793e58cc381e4d8d001f206084bed3c7344424422e5dfe0f9977b9fe23b825
   md5: 47e8eed8402a2bf48e4392e09494ac3b

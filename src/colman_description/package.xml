@@ -15,7 +15,6 @@
   <exec_depend>robot_state_publisher</exec_depend>
   <!-- External dependencies -->
   <exec_depend>ur_description</exec_depend>
-  <exec_depend>robotiq_description</exec_depend>
   <exec_depend>oakd_description</exec_depend>
   <exec_depend>gripper_description</exec_depend>
   <export>

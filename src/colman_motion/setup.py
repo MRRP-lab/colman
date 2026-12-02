@@ -32,6 +32,7 @@ setup(
         "console_scripts": [
             "pick_and_place = colman_motion.pick_and_place:main",
             "motion_server = colman_motion.motion_server:main",
+            "servo_gripper = colman_motion.servo_gripper:main",
             "demo_turns = colman_motion.demo_turns:main",
             "demo_choose = colman_motion.demo_choose:main",
             "demo_circle = colman_motion.demo_circle:main",

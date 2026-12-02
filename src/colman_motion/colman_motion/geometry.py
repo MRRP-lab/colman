@@ -86,3 +86,9 @@ def cube_yaw_in_tool(tag_q, tool_q):
 def tool_yaw_to_square(dest_q, cube_in_tool):
     """Tool turn that puts a cube held at cube_in_tool square with the tag dest_q."""
     return quarter_turn(yaw_of(dest_q) - cube_in_tool)
+
+
+def tool_yaw_to_cube(tag_q, tool_q=(1.0, 0.0, 0.0, 0.0)):
+    """Tool turn from tool_q (default: pointing down) that lines it up with the cube
+    under the tag tag_q, folded to a quarter turn."""
+    return quarter_turn(yaw_of(tag_q) - yaw_of(tool_q))

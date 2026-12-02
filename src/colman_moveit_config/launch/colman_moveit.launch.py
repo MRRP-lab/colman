@@ -76,8 +76,8 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "gripper_type",
-                default_value="custom",
-                description="Which gripper to load 'custom' or 'robotiq'",
+                default_value="plate",
+                description="Which gripper to load: 'suction' or 'plate'",
             ),
             DeclareLaunchArgument(
                 "use_camera",

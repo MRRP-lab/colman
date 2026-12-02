@@ -50,3 +50,13 @@ def test_the_pick_tool_turn_does_not_change_the_placed_result():
 def test_an_aligned_cube_needs_no_turn():
     held = cube_yaw_in_tool(about_z(0), yawed(EE_DOWN, 0))
     assert tool_yaw_to_square(about_z(0), held) == pytest.approx(0, abs=1e-9)
+
+
+@pytest.mark.parametrize("cube", [0, 17, -30, 44, 100, 200])
+def test_the_pick_tool_lines_up_with_the_cube(cube):
+    from colman_motion.geometry import tool_yaw_to_cube
+
+    turn = tool_yaw_to_cube(about_z(cube))
+    assert -45 <= turn < 45
+    aligned = yawed(EE_DOWN, turn)
+    assert cube_yaw_in_tool(about_z(cube), aligned) == pytest.approx(0, abs=1e-6)

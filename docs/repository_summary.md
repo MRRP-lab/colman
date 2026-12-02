@@ -4,7 +4,7 @@ This repository is a ROS 2 Jazzy workspace for a simulated or real UR3e robot wi
 
 - Gazebo simulation
 - MoveIt motion planning
-- Custom gripper or Robotiq gripper support
+- Suction or plate gripper support
 - OAK-D camera support
 - AprilTag perception, and optional YOLO object detection
 - Local Parakeet speech-to-text input (via `onnx-asr`)
@@ -56,7 +56,7 @@ This launches the following general layers.
 - `controller_manager`
 - joint-state broadcaster
 - arm trajectory controller
-- custom or Robotiq gripper controller
+- suction or plate gripper controller
 
 The robot description is generated from Xacro:
 
@@ -66,7 +66,6 @@ The robot description is generated from Xacro:
 The controllers are configured in:
 
 - `gripper_controllers.yaml`
-- `robotiq_controllers.yaml`
 
 ## Gazebo
 
@@ -84,7 +83,7 @@ The bridge configuration is in:
 
 ## MoveIt
 
-`moveit.launch.py` selects either the custom-gripper or Robotiq MoveIt configuration.
+`moveit.launch.py` loads the plate-gripper MoveIt configuration.
 
 The MoveIt configurations live under:
 

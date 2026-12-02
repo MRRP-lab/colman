@@ -17,9 +17,15 @@ from std_srvs.srv import Trigger
 
 from colman_interfaces.action import MovePose, MoveTo, Pick, Place
 from colman_motion.arm_control import ArmControl
-from colman_motion.geometry import cube_yaw_in_tool, tool_yaw_to_square, yawed
+from colman_motion.geometry import (
+    cube_yaw_in_tool,
+    tool_yaw_to_cube,
+    tool_yaw_to_square,
+    yawed,
+)
 from colman_motion.robot_ready import wait_for_robot
 from colman_motion.scene_manager import SceneManager
+from colman_motion.servo_gripper_control import ServoGripperControl
 from colman_motion.tag_lookup import TagLookup
 from colman_motion.vacuum_control import VacuumControl
 from colman_motion.world_scene import WorldScene
@@ -209,21 +215,23 @@ class MotionServer(Node):
         grasped, so it is left out; the four quarter turns are tried either way.
         """
         self.arm.attach_cube()
+        self.arm.set_plates(self.arm.profile.held_plates)
         self.keep_clear([place_location])
         try:
             tag_pose, error = self.find_tag(goal_handle, feedback, place_location)
             if error:
                 return error
             drop = tag_pose.translation
-            drop_off = (drop.x, drop.y, drop.z + DROP_OFFSET_M)
+            drop_off = (drop.x, drop.y, drop.z + self.arm.profile.drop_offset_m)
             pair = self.arm.vertical_pair(
                 drop_off[0],
                 drop_off[1],
                 drop_off[2],
-                drop_off[2] + PLACE_APPROACH_OFFSET_M,
+                drop_off[2] + self.arm.profile.place_approach_offset_m,
                 EE_DOWN,
             )
         finally:
+            self.arm.set_plates(self.arm.profile.open_plates)
             self.arm.detach_cube()
             self.keep_clear([tag_frame])
         if pair is None:
@@ -305,6 +313,7 @@ class MotionServer(Node):
             # Nothing is held, so no cube is modelled while picking, and the column
             # being picked from is not an obstacle the arm may not touch.
             self.arm.detach_cube()
+            self.arm.set_plates(self.arm.profile.open_plates)
             self.keep_clear([tag_frame])
 
             tag_pose, error = self.find_tag(goal_handle, feedback, tag_frame)
@@ -315,13 +324,24 @@ class MotionServer(Node):
             pick_translation = (
                 tag_translation.x,
                 tag_translation.y,
-                tag_translation.z - EE_OFFSET_M,
+                tag_translation.z - self.arm.profile.ee_offset_m,
             )
             approach_translation = (
                 tag_translation.x,
                 tag_translation.y,
-                tag_translation.z + APPROACH_OFFSET_M,
+                tag_translation.z + self.arm.profile.approach_offset_m,
             )
+
+            # Flat plates must close square on the cube, so the tool is turned to the
+            # cube's yaw (a quarter turn is the same cube). A suction cup is round and
+            # keeps the tool as it was.
+            pick_orientation = EE_DOWN
+            if self.arm.profile.squares_cube:
+                turn = tool_yaw_to_cube(quaternion_of(tag_pose.rotation))
+                pick_orientation = yawed(EE_DOWN, turn)
+                self.get_logger().info(
+                    f"Turning the tool {turn:.0f} degrees to line up with the cube"
+                )
 
             # Both poses are solved on one IK branch, so the drop is a short straight
             # move and not a large sweep of the arm.
@@ -330,7 +350,7 @@ class MotionServer(Node):
                 pick_translation[1],
                 pick_translation[2],
                 approach_translation[2],
-                EE_DOWN,
+                pick_orientation,
             )
             if pair is None:
                 return self.fail(
@@ -346,6 +366,11 @@ class MotionServer(Node):
                 if error:
                     return self.fail(goal_handle, result, error)
 
+            # A plate gripper must be open before it comes down around the cube.
+            open_gripper = getattr(self.vacuum, "open_for_pick", None)
+            if open_gripper is not None and not open_gripper():
+                return self.fail(goal_handle, result, "Could not open the gripper")
+
             self.stage(goal_handle, feedback, "approaching")
             if not self.arm.move_to_state(approach_state, self.arm.fast):
                 return self.fail(goal_handle, result, "Approach failed")
@@ -360,7 +385,12 @@ class MotionServer(Node):
             if not self.vacuum.grasp():
                 return self.fail(goal_handle, result, "Vacuum grasp failed")
             time.sleep(GRASP_DWELL_S)
-            self.held_yaw = cube_yaw_in_tool(quaternion_of(tag_pose.rotation), tool)
+            self.arm.set_plates(self.arm.profile.held_plates)
+            if self.arm.profile.squares_cube:
+                # Flat plates turn the cube square with the tool as they close.
+                self.held_yaw = 0.0
+            else:
+                self.held_yaw = cube_yaw_in_tool(quaternion_of(tag_pose.rotation), tool)
 
             self.stage(goal_handle, feedback, "retreating")
             if not self.arm.go_straight(*approach_translation, tool, self.arm.fast):
@@ -389,6 +419,7 @@ class MotionServer(Node):
             # The cube is part of the arm from here until it is released, including
             # a move out of the overhead camera's view.
             self.arm.attach_cube()
+            self.arm.set_plates(self.arm.profile.held_plates)
             if location:
                 self.keep_clear([location])
 
@@ -409,7 +440,7 @@ class MotionServer(Node):
                 drop_off = (
                     drop_pose.x,
                     drop_pose.y,
-                    drop_pose.z + DROP_OFFSET_M,
+                    drop_pose.z + self.arm.profile.drop_offset_m,
                 )
             else:
                 position = goal_handle.request.position
@@ -418,7 +449,7 @@ class MotionServer(Node):
             drop_off_approach = (
                 drop_off[0],
                 drop_off[1],
-                drop_off[2] + PLACE_APPROACH_OFFSET_M,
+                drop_off[2] + self.arm.profile.place_approach_offset_m,
             )
 
             pair = self.arm.vertical_pair(
@@ -446,6 +477,7 @@ class MotionServer(Node):
             if not self.vacuum.release():
                 return self.fail(goal_handle, result, "Vacuum release failed")
             self.arm.detach_cube()
+            self.arm.set_plates(self.arm.profile.open_plates)
             time.sleep(RELEASE_DWELL_S)
 
             self.stage(goal_handle, feedback, "retreating")
@@ -473,6 +505,16 @@ def on_signal(signum, frame):
     raise KeyboardInterrupt
 
 
+def requested_gripper_type():
+    """The `gripper_type` launch parameter, "suction" when it is not given."""
+    node = rclpy.create_node("gripper_type_lookup")
+    try:
+        node.declare_parameter("gripper_type", "suction")
+        return node.get_parameter("gripper_type").value
+    finally:
+        node.destroy_node()
+
+
 def main():
     for sig in SIGNALS:
         signal.signal(sig, on_signal)
@@ -484,10 +526,13 @@ def main():
         for sig in SIGNALS:
             signal.signal(sig, on_signal)
 
-        arm = ArmControl(ur)
+        arm = ArmControl(ur, requested_gripper_type())
         scene = SceneManager(ur)
         tag = TagLookup()
-        vacuum = VacuumControl()
+        if requested_gripper_type() == "plate":
+            vacuum = ServoGripperControl()
+        else:
+            vacuum = VacuumControl()
         world = WorldScene(scene)
         motion = MotionServer(arm, tag, vacuum, world)
 
