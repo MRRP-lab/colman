@@ -49,7 +49,7 @@ class ServoGripperControl(Node):
         return released
 
     def open_for_pick(self):
-        """Open the jaws before the arm approaches, so they straddle the cube."""
+        """Open the plates before the arm approaches, so they straddle the cube."""
         return self.release()
 
     def move(self, position):

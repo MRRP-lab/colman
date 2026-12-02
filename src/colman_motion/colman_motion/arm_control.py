@@ -57,9 +57,9 @@ class ArmControl(Node):
         super().__init__("arm_control")
         self.profile = profile_for(gripper_type)
         self.tip_link = self.profile.tip_link
-        # Jaw joint values to plan with instead of the ones reported, for a gripper
-        # whose jaws move the fingertips a lot between open and closed. None: as given.
-        self.jaws = None
+        # Plate joint values to plan with instead of the ones reported, for a gripper
+        # whose plates move the fingertips a lot between open and closed. None: as given.
+        self.plates = None
         self._cube_attached = False  # a cube is modelled on the tip in the scene
         self.moveit = moveit
         self.arm = moveit.get_planning_component("ur_arm")
@@ -163,14 +163,14 @@ class ArmControl(Node):
         psm = self.moveit.get_planning_scene_monitor()
         with psm.read_only() as scene:
             state = copy.deepcopy(scene.current_state)
-        if self.jaws:
-            state.joint_positions = dict(self.jaws)
+        if self.plates:
+            state.joint_positions = dict(self.plates)
             state.update()
         return state
 
-    def set_jaws(self, jaws):
-        """Plan with the jaws at these joint values (None: as the joint states say)."""
-        self.jaws = jaws
+    def set_plates(self, plates):
+        """Plan with the plates at these joint values (None: as the joint states say)."""
+        self.plates = plates
 
     def is_valid(self, state):
         psm = self.moveit.get_planning_scene_monitor()

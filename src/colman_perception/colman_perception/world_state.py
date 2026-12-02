@@ -114,7 +114,7 @@ def rotation_of(transform):
 class WorldState(Node):
     def __init__(self):
         super().__init__("world_state")
-        # The tool point follows the gripper: the vacuum nozzle's, or the jaw gripper's.
+        # The tool point follows the gripper: the vacuum nozzle's, or the plate gripper's.
         self.declare_parameter("gripper_type", "suction")
         self.tip_frame = tip_link(self.get_parameter("gripper_type").value)
         self.buffer = Buffer()

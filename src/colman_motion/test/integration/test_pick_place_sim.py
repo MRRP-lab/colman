@@ -85,7 +85,7 @@ def stack(tmp_path_factory):
             ],
         )  # fmt: skip
         stack.start("fake_tags", [sys.executable, str(HERE / "fake_tags.py")])
-        if GRIPPER_TYPE == "plate":  # simulated jaws: nothing written to a port
+        if GRIPPER_TYPE == "plate":  # simulated plates: nothing written to a port
             stack.start(
                 "servo_gripper",
                 [
