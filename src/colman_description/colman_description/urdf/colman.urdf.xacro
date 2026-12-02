@@ -6,7 +6,7 @@
   <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
   <!-- ros2 control include -->
   <xacro:include filename="$(find ur_robot_driver)/urdf/ur.ros2_control.xacro"/>
-  <xacro:arg name="gripper_type" default="custom"/>
+  <xacro:arg name="gripper_type" default="plate"/>
   <xacro:if value="${'$(arg gripper_type)' == 'robotiq'}">
     <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
     <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
@@ -68,7 +68,7 @@
     <origin xyz="0 0 0" rpy="0 0 0"/>
   </xacro:ur_robot>
   <!-- gripper -->
-  <xacro:if value="${'$(arg gripper_type)' == 'custom'}">
+  <xacro:if value="${'$(arg gripper_type)' == 'plate'}">
     <xacro:include filename="$(find gripper_description)/urdf/gripper.xacro"/>
     <xacro:gripper prefix="$(arg prefix)"/>
     <joint name="$(arg prefix)gripper_mount_joint" type="fixed">
@@ -152,7 +152,7 @@
   </xacro:if>
 
   <!-- vacuum gripper -->
-  <xacro:if value="${'$(arg gripper_type)' == 'vacuum'}">
+  <xacro:if value="${'$(arg gripper_type)' == 'suction'}">
     <link name="vacuum_mount_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>

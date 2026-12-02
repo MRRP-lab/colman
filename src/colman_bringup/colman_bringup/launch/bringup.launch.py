@@ -25,8 +25,8 @@ def generate_launch_description():
 
     declare_gripper_type_arg = DeclareLaunchArgument(
         "gripper_type",
-        default_value="custom",
-        description="Which gripper to load 'custom' or 'robotiq'",
+        default_value="plate",
+        description="Which gripper to load 'plate' or 'robotiq'",
     )
 
     declare_use_camera_arg = DeclareLaunchArgument(
@@ -163,7 +163,7 @@ def generate_launch_description():
                     LaunchConfiguration("start_external_rm"),
                     "' == 'true' and '",
                     gripper_type,
-                    "' == 'custom'",
+                    "' == 'plate'",
                 ]
             )
         ),
@@ -196,7 +196,7 @@ def generate_launch_description():
         executable="spawner",
         arguments=["gripper_controller"],
         output="screen",
-        condition=IfCondition(PythonExpression(["'", gripper_type, "' == 'custom'"])),
+        condition=IfCondition(PythonExpression(["'", gripper_type, "' == 'plate'"])),
     )
 
     return LaunchDescription(

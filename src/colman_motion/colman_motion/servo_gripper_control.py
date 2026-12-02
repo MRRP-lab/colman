@@ -1,4 +1,4 @@
-"""Pick and place gripper for gripper_type custom: grasp and release through the
+"""Pick and place gripper for gripper_type plate: grasp and release through the
 servo_gripper node's GripperCommand action. Same interface as VacuumControl."""
 
 import time

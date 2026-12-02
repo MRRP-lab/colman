@@ -9,7 +9,7 @@
   <xacro:arg name="initial_positions_file" default="$(find colman_description)/config/initial_positions.yaml"/>
   <xacro:property name="initial_positions_file" default="$(arg initial_positions_file)"/>
   <!-- Gripper visuals and hardware interface -->
-  <xacro:if value="${'$(arg gripper_type)' == 'custom'}">
+  <xacro:if value="${'$(arg gripper_type)' == 'plate'}">
     <xacro:include filename="$(find gripper_gazebo)/urdf/gripper_gazebo.xacro"/>
     <xacro:gripper_gazebo prefix="$(arg prefix)" include_controllers="false"/>
   </xacro:if>
@@ -61,7 +61,7 @@
       <xacro:if value="${'$(arg gripper_type)' == 'robotiq'}">
         <parameters>$(find colman_description)/config/robotiq_controllers.yaml</parameters>
       </xacro:if>
-      <xacro:if value="${'$(arg gripper_type)' == 'custom'}">
+      <xacro:if value="${'$(arg gripper_type)' == 'plate'}">
         <parameters>$(find colman_description)/config/gripper_controllers.yaml</parameters>
       </xacro:if>
     </plugin>

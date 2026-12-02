@@ -53,7 +53,7 @@ LINEAR_SCALINGS = (0.3, 0.2, 0.1)
 
 
 class ArmControl(Node):
-    def __init__(self, moveit, gripper_type="vacuum"):
+    def __init__(self, moveit, gripper_type="suction"):
         super().__init__("arm_control")
         self.profile = profile_for(gripper_type)
         self.tip_link = self.profile.tip_link

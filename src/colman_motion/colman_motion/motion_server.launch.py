@@ -48,7 +48,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("gripper_type", default_value="vacuum"),
+            DeclareLaunchArgument("gripper_type", default_value="suction"),
             DeclareLaunchArgument("use_camera", default_value="true"),
             motion_server_node,
         ]

@@ -506,10 +506,10 @@ def on_signal(signum, frame):
 
 
 def requested_gripper_type():
-    """The `gripper_type` launch parameter, "vacuum" when it is not given."""
+    """The `gripper_type` launch parameter, "suction" when it is not given."""
     node = rclpy.create_node("gripper_type_lookup")
     try:
-        node.declare_parameter("gripper_type", "vacuum")
+        node.declare_parameter("gripper_type", "suction")
         return node.get_parameter("gripper_type").value
     finally:
         node.destroy_node()
@@ -529,7 +529,7 @@ def main():
         arm = ArmControl(ur, requested_gripper_type())
         scene = SceneManager(ur)
         tag = TagLookup()
-        if requested_gripper_type() == "custom":
+        if requested_gripper_type() == "plate":
             vacuum = ServoGripperControl()
         else:
             vacuum = VacuumControl()

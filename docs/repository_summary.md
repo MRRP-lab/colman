@@ -56,7 +56,7 @@ This launches the following general layers.
 - `controller_manager`
 - joint-state broadcaster
 - arm trajectory controller
-- custom or Robotiq gripper controller
+- plate or Robotiq gripper controller
 
 The robot description is generated from Xacro:
 
@@ -84,7 +84,7 @@ The bridge configuration is in:
 
 ## MoveIt
 
-`moveit.launch.py` selects either the custom-gripper or Robotiq MoveIt configuration.
+`moveit.launch.py` selects either the plate-gripper or Robotiq MoveIt configuration.
 
 The MoveIt configurations live under:
 

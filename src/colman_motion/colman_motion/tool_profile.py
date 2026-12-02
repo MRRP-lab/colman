@@ -3,9 +3,9 @@
 Heights are relative to the exact cube top (the tag plane): the pick lowers the tool
 point to tag_z - ee_offset_m, a place releases at top_z + drop_offset_m.
 
-vacuum: unchanged from before this module existed.
+suction: unchanged from before this module existed.
 
-custom (jaw gripper), tool point gripper_tip_link = the middle of the flat pads with
+plate (jaw gripper), tool point gripper_tip_link = the middle of the flat pads with
 the jaws at a 50 mm gap (DERIVED from the meshes, see colman.urdf.xacro). A cube is
 50 mm, so its middle is 25 mm below its top. The tool is stopped 5 mm above the cube's
 middle (ASSUMED safety margin): the fingertips then reach 19 mm below the tool point,
@@ -66,8 +66,8 @@ class ToolProfile:
     squares_cube: bool  # the jaws turn a held cube square with the tool
 
 
-VACUUM = ToolProfile(
-    tip_link=tip_link("vacuum"),
+SUCTION = ToolProfile(
+    tip_link=tip_link("suction"),
     approach_offset_m=0.1,
     ee_offset_m=0.01,
     drop_offset_m=CUBE_SIZE_M,
@@ -79,8 +79,8 @@ VACUUM = ToolProfile(
     squares_cube=False,
 )
 
-CUSTOM = ToolProfile(
-    tip_link=tip_link("custom"),
+PLATE = ToolProfile(
+    tip_link=tip_link("plate"),
     approach_offset_m=0.1,
     ee_offset_m=CUBE_SIZE_M / 2 - CUSTOM_GRASP_ABOVE_MIDDLE_M,
     drop_offset_m=CUBE_SIZE_M / 2
@@ -94,9 +94,9 @@ CUSTOM = ToolProfile(
     squares_cube=True,
 )
 
-PROFILES = {"vacuum": VACUUM, "custom": CUSTOM}
+PROFILES = {"suction": SUCTION, "plate": PLATE}
 
 
 def profile_for(gripper_type):
     """The profile of this gripper_type; the vacuum's if it is not known."""
-    return PROFILES.get(gripper_type, VACUUM)
+    return PROFILES.get(gripper_type, SUCTION)

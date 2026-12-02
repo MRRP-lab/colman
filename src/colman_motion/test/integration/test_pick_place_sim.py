@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).parent
-GRIPPER_TYPE = os.environ.get("COLMAN_GRIPPER_TYPE", "vacuum")  # vacuum or custom
+GRIPPER_TYPE = os.environ.get("COLMAN_GRIPPER_TYPE", "suction")  # suction or plate
 STARTUP_TIMEOUT_S = 180
 GOAL_TIMEOUT_S = 240
 
@@ -85,7 +85,7 @@ def stack(tmp_path_factory):
             ],
         )  # fmt: skip
         stack.start("fake_tags", [sys.executable, str(HERE / "fake_tags.py")])
-        if GRIPPER_TYPE == "custom":  # simulated jaws: nothing written to a port
+        if GRIPPER_TYPE == "plate":  # simulated jaws: nothing written to a port
             stack.start(
                 "servo_gripper",
                 [

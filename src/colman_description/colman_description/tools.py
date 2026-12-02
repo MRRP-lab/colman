@@ -1,7 +1,7 @@
 """Which link is the tool point, for each gripper_type."""
 
-DEFAULT_GRIPPER_TYPE = "vacuum"
-TIP_LINKS = {"vacuum": "vacuum_tip_link", "custom": "gripper_tip_link"}
+DEFAULT_GRIPPER_TYPE = "suction"
+TIP_LINKS = {"suction": "vacuum_tip_link", "plate": "gripper_tip_link"}
 
 
 def tip_link(gripper_type):

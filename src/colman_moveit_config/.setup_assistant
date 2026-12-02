@@ -2,7 +2,7 @@ moveit_setup_assistant_config:
   urdf:
     package: colman_moveit_config
     relative_path: config/colman_moveit.urdf.xacro
-    xacro_args: gripper_type:=custom
+    xacro_args: gripper_type:=plate
   srdf:
     relative_path: config/colman.srdf
   package_settings:

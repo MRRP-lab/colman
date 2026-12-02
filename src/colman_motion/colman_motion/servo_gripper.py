@@ -1,4 +1,4 @@
-"""Real-hardware custom gripper: the Pico servo sketch, as a ROS node.
+"""Real-hardware plate gripper: the Pico servo sketch, as a ROS node.
 
 Publishes joint `servotodrivegear` on /joint_states and serves the GripperCommand
 action that MoveIt's `gripper_controller` (action_ns gripper_cmd) expects.
