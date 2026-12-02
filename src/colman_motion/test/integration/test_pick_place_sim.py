@@ -85,10 +85,14 @@ def stack(tmp_path_factory):
             ],
         )  # fmt: skip
         stack.start("fake_tags", [sys.executable, str(HERE / "fake_tags.py")])
-        if GRIPPER_TYPE == "custom":  # simulated jaws: send_commands defaults to false
+        if GRIPPER_TYPE == "custom":  # simulated jaws: nothing written to a port
             stack.start(
-                "servo_gripper", ["ros2", "run", "colman_motion", "servo_gripper"]
-            )
+                "servo_gripper",
+                [
+                    "ros2", "run", "colman_motion", "servo_gripper",
+                    "--ros-args", "-p", "send_commands:=false",
+                ],
+            )  # fmt: skip
         time.sleep(20)  # the motion server waits for the arm to be ready
         stack.start(
             "motion_server",

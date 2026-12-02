@@ -15,7 +15,6 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
 
 
 def include(package, *path, **args):
@@ -33,7 +32,6 @@ def generate_launch_description():
     robot_ip = LaunchConfiguration("robot_ip")
     mic = LaunchConfiguration("mic")
     gripper_type = LaunchConfiguration("gripper_type")
-    gripper_live = LaunchConfiguration("gripper_live")
 
     return LaunchDescription(
         [
@@ -41,17 +39,13 @@ def generate_launch_description():
             DeclareLaunchArgument("driver", default_value="true"),
             DeclareLaunchArgument("robot_ip", default_value="192.168.56.101"),
             DeclareLaunchArgument("mic", default_value="TONOR"),
-            # custom: the Pico servo gripper (also starts servo_gripper, which only
-            # writes to the serial port when `gripper_live:=true`)
+            # custom: the Pico servo gripper (also starts servo_gripper, which writes
+            # to the serial port)
             DeclareLaunchArgument("gripper_type", default_value="vacuum"),
-            DeclareLaunchArgument("gripper_live", default_value="false"),
             Node(
                 package="colman_motion",
                 executable="servo_gripper",
                 output="screen",
-                parameters=[
-                    {"send_commands": ParameterValue(gripper_live, value_type=bool)}
-                ],
                 condition=IfCondition(
                     PythonExpression(["'", gripper_type, "' == 'custom'"])
                 ),

@@ -25,7 +25,7 @@ def test_encode_angle_clamps_to_the_joint_range():
     assert sg.encode_angle(100.0) == b"a\xff"
 
 
-def test_nothing_is_written_unless_enabled():
+def test_nothing_is_written_when_disabled():
     port = FakePort()
     sg.PicoLink(port, send_commands=False).send_target(-1.0)
     assert port.written == b""

@@ -8,7 +8,7 @@ The sketch (robotic-gripper/software/arduino/arduino.ino) reads two raw bytes at
 replies, so the position published here is the commanded position slewed at
 MAX_SPEED_RAD_S, not a measurement. Nothing else may be written to the port: the sketch
 only consumes one byte when it is not `'a'`, so a stray byte would misframe the next
-command. With `send_commands:=false` (the default) nothing is written at all.
+command. With `send_commands:=false` (simulation only) nothing is written at all.
 """
 
 import os
@@ -72,7 +72,7 @@ class SerialPort:
 class PicoLink:
     """Writes the sketch's two-byte commands to any port with write()."""
 
-    def __init__(self, port, send_commands=False):
+    def __init__(self, port, send_commands=True):
         self.port = port
         self.send_commands = send_commands
 
@@ -85,7 +85,7 @@ class ServoGripper(Node):
     def __init__(self, port=None):
         super().__init__("servo_gripper")
         self.declare_parameter("port", "/dev/ttyACM0")
-        self.declare_parameter("send_commands", False)
+        self.declare_parameter("send_commands", True)
         self.declare_parameter("publish_rate", 20.0)
         self.send_commands = self.get_parameter("send_commands").value
         if port is None and self.send_commands:
@@ -102,7 +102,7 @@ class ServoGripper(Node):
                 "Writing commands to the gripper serial port (it sends no feedback)"
             )
         else:
-            self.get_logger().warn("send_commands:=false, gripper is only simulated")
+            self.get_logger().warn("send_commands:=false, gripper is only simulated (nothing is written)")
 
         self.publisher = self.create_publisher(JointState, "/joint_states", 10)
         self.create_timer(1.0 / self.get_parameter("publish_rate").value, self.tick)
