@@ -204,7 +204,8 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | | `camera` | A camera publisher and an image window showing it. `camera:=overhead` picks the overhead camera (default `wrist`), `viewer:=false` skips the window |
 | | `detector` | AprilTag detector; `camera:=overhead` picks the overhead camera (default `wrist`) |
 | | `world-state` | `world_state`: fuses both cameras into the table state |
-| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place` |
+| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place`. `gripper_type:=plate` for the plate gripper (default `suction`) |
+| | `gripper` | Servo gripper node for the plate gripper |
 | | `mic` | Speech-to-text node; `-p input_device:=<name or index>` picks another microphone |
 | | `speak` | Kokoro text-to-speech node |
 | | `llm` | LLM node |

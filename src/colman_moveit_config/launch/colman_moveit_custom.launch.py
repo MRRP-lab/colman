@@ -19,14 +19,14 @@ def generate_launch_description():
         .robot_description(
             file_path="config/colman_moveit.urdf.xacro",
             mappings={
-                "gripper_type": "custom",
+                "gripper_type": "plate",
                 "use_camera": use_camera,
             },
         )
         .robot_description_semantic(
             file_path=Path("srdf") / "colman.srdf.xacro",
             mappings={
-                "gripper_type": "custom",
+                "gripper_type": "plate",
                 "use_camera": use_camera,
             },
         )

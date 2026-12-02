@@ -6,11 +6,7 @@
   <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
   <!-- ros2 control include -->
   <xacro:include filename="$(find ur_robot_driver)/urdf/ur.ros2_control.xacro"/>
-  <xacro:arg name="gripper_type" default="custom"/>
-  <xacro:if value="${'$(arg gripper_type)' == 'robotiq'}">
-    <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
-    <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
-  </xacro:if>
+  <xacro:arg name="gripper_type" default="plate"/>
   <!-- import oakd_pro camera macros -->
   <xacro:include filename="$(find oakd_description)/urdf/oakd_pro.urdf.xacro"/>
   <!-- possible 'ur_type' values: ur3, ur5, ur10, ur3e, ur5e, ur7e, ur10e, ur12e, ur16e, ur8long, ur15, ur20, ur30 -->
@@ -68,7 +64,7 @@
     <origin xyz="0 0 0" rpy="0 0 0"/>
   </xacro:ur_robot>
   <!-- gripper -->
-  <xacro:if value="${'$(arg gripper_type)' == 'custom'}">
+  <xacro:if value="${'$(arg gripper_type)' == 'plate'}">
     <xacro:include filename="$(find gripper_description)/urdf/gripper.xacro"/>
     <xacro:gripper prefix="$(arg prefix)"/>
     <joint name="$(arg prefix)gripper_mount_joint" type="fixed">
@@ -76,23 +72,23 @@
       <child link="$(arg prefix)gripper_base"/>
       <origin xyz="0 0 ${'0.02' if '$(arg use_camera)' == 'true' else '0'}" rpy="${pi/2} 0 0"/>
     </joint>
-  </xacro:if>
-  <xacro:if value="${'$(arg gripper_type)' == 'robotiq'}">
-    <xacro:robotiq_gripper name="$(arg name)" prefix="$(arg prefix)" parent="$(arg prefix)gripper_mount_link" include_ros2_control="false">
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-    </xacro:robotiq_gripper>
-    <xacro:if value="$(arg use_camera)">
-      <link name="robotiq_adapter_offset_link"/>
-      <joint name="robotiq_adapter_offset_joint" type="fixed">
-        <parent link="camera_adapter_link"/>
-        <child link="robotiq_adapter_offset_link"/>
-        <origin xyz="0 0 0.02" rpy="0 0 0"/>
-      </joint>
-      <xacro:ur_to_robotiq prefix="$(arg prefix)" connected_to="robotiq_adapter_offset_link" rotation="0.0"/>
-    </xacro:if>
-    <xacro:unless value="$(arg use_camera)">
-      <xacro:ur_to_robotiq prefix="$(arg prefix)" connected_to="$(arg tf_prefix)tool0" rotation="0.0"/>
-    </xacro:unless>
+    <!-- Tool point of the plate gripper: the centre of the grasp, where a 50 mm cube sits
+         once the plates have closed on it. DERIVED from the collision meshes in
+         gripper_description with the plates at the 50 mm gap: the flat inner pads span
+         y 0.1682..0.2044 m of gripper_base (middle 0.1863), centred in x (the plates close
+         along x, symmetric about 0) and in z at +0.0064: the finger sticks are two
+         layers, bottom z -0.0081..0.0024 and top z 0.0129..0.0209, so the tool turns
+         about the middle of both. z = 0 would be 6 mm off the plates, and a turn about it
+         would swing the pads off the cube. The frame is aligned with tool0 (rotated back
+         by the mount's pi/2 about x), so its z axis points down the plates, as
+         vacuum_tip_link's does. Fully closed (no cube) the fingertips are another
+         13 mm further out; fully open they are 18.5 mm back from this point. -->
+    <link name="$(arg prefix)gripper_tip_link"/>
+    <joint name="$(arg prefix)gripper_tip_joint" type="fixed">
+      <parent link="$(arg prefix)gripper_base"/>
+      <child link="$(arg prefix)gripper_tip_link"/>
+      <origin xyz="0 0.186 0.0064" rpy="${-pi/2} 0 0"/>
+    </joint>
   </xacro:if>
 
   <!-- camera adapter and OAK-D Pro camera -->
@@ -135,7 +131,7 @@
   </xacro:if>
 
   <!-- vacuum gripper -->
-  <xacro:if value="${'$(arg gripper_type)' == 'vacuum'}">
+  <xacro:if value="${'$(arg gripper_type)' == 'suction'}">
     <link name="vacuum_mount_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>

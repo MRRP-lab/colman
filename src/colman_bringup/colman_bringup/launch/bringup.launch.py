@@ -25,8 +25,8 @@ def generate_launch_description():
 
     declare_gripper_type_arg = DeclareLaunchArgument(
         "gripper_type",
-        default_value="custom",
-        description="Which gripper to load 'custom' or 'robotiq'",
+        default_value="plate",
+        description="Which gripper to load: 'suction' or 'plate'",
     )
 
     declare_use_camera_arg = DeclareLaunchArgument(
@@ -40,14 +40,6 @@ def generate_launch_description():
     gripper_type = LaunchConfiguration("gripper_type")
     use_camera = LaunchConfiguration("use_camera")
     use_sim_time = LaunchConfiguration("use_sim_time")
-
-    robotiq_controllers_file = PathJoinSubstitution(
-        [
-            FindPackageShare("colman_description"),
-            "config",
-            "robotiq_controllers.yaml",
-        ]
-    )
 
     custom_controllers_file = PathJoinSubstitution(
         [
@@ -131,25 +123,6 @@ def generate_launch_description():
         condition=UnlessCondition(use_sim_time),
     )
 
-    ros2_control_node_robotiq = Node(
-        package="controller_manager",
-        executable="ros2_control_node",
-        name="controller_manager",
-        output="screen",
-        parameters=[robotiq_controllers_file],
-        condition=IfCondition(
-            PythonExpression(
-                [
-                    "'",
-                    LaunchConfiguration("start_external_rm"),
-                    "' == 'true' and '",
-                    gripper_type,
-                    "' == 'robotiq'",
-                ]
-            )
-        ),
-    )
-
     ros2_control_node_custom = Node(
         package="controller_manager",
         executable="ros2_control_node",
@@ -163,7 +136,7 @@ def generate_launch_description():
                     LaunchConfiguration("start_external_rm"),
                     "' == 'true' and '",
                     gripper_type,
-                    "' == 'custom'",
+                    "' == 'plate'",
                 ]
             )
         ),
@@ -183,20 +156,12 @@ def generate_launch_description():
         output="screen",
     )
 
-    robotiq_gripper_controller_spawner = Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["robotiq_gripper_controller"],
-        output="screen",
-        condition=IfCondition(PythonExpression(["'", gripper_type, "' == 'robotiq'"])),
-    )
-
     custom_gripper_controller_spawner = Node(
         package="controller_manager",
         executable="spawner",
         arguments=["gripper_controller"],
         output="screen",
-        condition=IfCondition(PythonExpression(["'", gripper_type, "' == 'custom'"])),
+        condition=IfCondition(PythonExpression(["'", gripper_type, "' == 'plate'"])),
     )
 
     return LaunchDescription(
@@ -207,11 +172,9 @@ def generate_launch_description():
             declare_use_sim_time_arg,
             robot_state_publisher_sim,
             robot_state_publisher_real,
-            ros2_control_node_robotiq,
             ros2_control_node_custom,
             joint_state_broadcaster_spawner,
             arm_controller_spawner,
-            robotiq_gripper_controller_spawner,
             custom_gripper_controller_spawner,
         ]
     )

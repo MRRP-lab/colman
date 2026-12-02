@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).parent
+GRIPPER_TYPE = os.environ.get("COLMAN_GRIPPER_TYPE", "suction")  # suction or plate
 STARTUP_TIMEOUT_S = 180
 GOAL_TIMEOUT_S = 240
 
@@ -84,12 +85,20 @@ def stack(tmp_path_factory):
             ],
         )  # fmt: skip
         stack.start("fake_tags", [sys.executable, str(HERE / "fake_tags.py")])
+        if GRIPPER_TYPE == "plate":  # simulated plates: nothing written to a port
+            stack.start(
+                "servo_gripper",
+                [
+                    "ros2", "run", "colman_motion", "servo_gripper",
+                    "--ros-args", "-p", "send_commands:=false",
+                ],
+            )  # fmt: skip
         time.sleep(20)  # the motion server waits for the arm to be ready
         stack.start(
             "motion_server",
             [
                 "ros2", "launch", "colman_motion", "motion_server.launch.py",
-                "gripper_type:=vacuum",
+                f"gripper_type:={GRIPPER_TYPE}",
             ],
         )  # fmt: skip
         yield stack

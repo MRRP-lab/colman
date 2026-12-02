@@ -13,6 +13,7 @@ from std_srvs.srv import Trigger
 
 from colman_motion.geometry import yawed
 from colman_motion.poses import ARM_JOINTS, HOME_POSE
+from colman_motion.tool_profile import profile_for
 
 FAST_SCALING = 0.7
 SLOW_SCALING = 0.3
@@ -52,8 +53,13 @@ LINEAR_SCALINGS = (0.3, 0.2, 0.1)
 
 
 class ArmControl(Node):
-    def __init__(self, moveit):
+    def __init__(self, moveit, gripper_type="suction"):
         super().__init__("arm_control")
+        self.profile = profile_for(gripper_type)
+        self.tip_link = self.profile.tip_link
+        # Plate joint values to plan with instead of the ones reported, for a gripper
+        # whose plates move the fingertips a lot between open and closed. None: as given.
+        self.plates = None
         self._cube_attached = False  # a cube is modelled on the tip in the scene
         self.moveit = moveit
         self.arm = moveit.get_planning_component("ur_arm")
@@ -156,7 +162,15 @@ class ArmControl(Node):
     def current_state(self):
         psm = self.moveit.get_planning_scene_monitor()
         with psm.read_only() as scene:
-            return copy.deepcopy(scene.current_state)
+            state = copy.deepcopy(scene.current_state)
+        if self.plates:
+            state.joint_positions = dict(self.plates)
+            state.update()
+        return state
+
+    def set_plates(self, plates):
+        """Plan with the plates at these joint values (None: as the joint states say)."""
+        self.plates = plates
 
     def is_valid(self, state):
         psm = self.moveit.get_planning_scene_monitor()
@@ -174,7 +188,7 @@ class ArmControl(Node):
         sampler would pick.
         """
         state = copy.deepcopy(seed) if seed is not None else self.current_state()
-        if not state.set_from_ik("ur_arm", pose, TIP_LINK, IK_TIMEOUT_S):
+        if not state.set_from_ik("ur_arm", pose, self.tip_link, IK_TIMEOUT_S):
             return None
         state.update()
         return state
@@ -270,17 +284,17 @@ class ArmControl(Node):
             return  # nothing to detach; MoveIt logs an error for that
         self._cube_attached = held
         attached = AttachedCollisionObject()
-        attached.link_name = TIP_LINK
-        attached.touch_links = HELD_CUBE_TOUCH_LINKS
+        attached.link_name = self.tip_link
+        attached.touch_links = list(self.profile.touch_links)
         attached.object.id = HELD_CUBE_ID
-        attached.object.header.frame_id = TIP_LINK
+        attached.object.header.frame_id = self.tip_link
         if held:
             box = SolidPrimitive()
             box.type = SolidPrimitive.BOX
             box.dimensions = [HELD_CUBE_SIDE_M + 2 * HELD_CUBE_BUFFER_M] * 3
             pose = Pose()
             # The cube hangs below the tip, along the tool's z axis.
-            pose.position.z = HELD_CUBE_SIDE_M / 2
+            pose.position.z = self.profile.held_cube_z_m
             pose.orientation.w = 1.0
             attached.object.primitives.append(box)
             attached.object.primitive_poses.append(pose)
@@ -322,7 +336,9 @@ class ArmControl(Node):
         start = self.current_state()
         for scaling in scalings or [LINEAR_SCALINGS[-1]]:
             self.arm.set_start_state(robot_state=start)
-            if not self.arm.set_goal_state(pose_stamped_msg=goal, pose_link=TIP_LINK):
+            if not self.arm.set_goal_state(
+                pose_stamped_msg=goal, pose_link=self.tip_link
+            ):
                 return False
             lin = self.pilz_params(params)
             lin.planner_id = "LIN"

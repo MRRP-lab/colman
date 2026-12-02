@@ -18,8 +18,8 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             "gripper_type",
-            default_value="custom",
-            description="Which gripper to load 'custom' or 'robotiq'",
+            default_value="plate",
+            description="Which gripper to load: 'suction' or 'plate'",
         ),
         DeclareLaunchArgument(
             "use_camera", default_value="true", description="Include camera on robot"
@@ -84,7 +84,9 @@ def generate_launch_description():
         package="colman_perception",
         executable="world_state",
         output="screen",
-        parameters=[{"use_sim_time": LaunchConfiguration("sim")}],
+        parameters=[
+            {"use_sim_time": LaunchConfiguration("sim"), "gripper_type": gripper_type}
+        ],
         condition=IfCondition(LaunchConfiguration("apriltag")),
     )
 

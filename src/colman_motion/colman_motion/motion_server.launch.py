@@ -42,12 +42,13 @@ def generate_launch_description():
         parameters=[
             moveit_config.to_dict(),
             {"use_sim_time": False},
+            {"gripper_type": gripper_type},
         ],
     )
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("gripper_type", default_value="vacuum"),
+            DeclareLaunchArgument("gripper_type", default_value="suction"),
             DeclareLaunchArgument("use_camera", default_value="true"),
             motion_server_node,
         ]

@@ -47,7 +47,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("gripper_type", default_value="vacuum"),
+            DeclareLaunchArgument("gripper_type", default_value="suction"),
             DeclareLaunchArgument("demo"),
             demo_node,
         ]
