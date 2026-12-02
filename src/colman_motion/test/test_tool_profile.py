@@ -23,7 +23,6 @@ PAD_BELOW_TOOL_M = 0.0184
 def test_tip_link_follows_gripper_type():
     assert tip_link("suction") == "vacuum_tip_link"
     assert tip_link("plate") == "gripper_tip_link"
-    assert tip_link("robotiq") == "vacuum_tip_link"  # unchanged default
     assert set(TIP_LINKS) == {"suction", "plate"}
 
 
@@ -40,7 +39,7 @@ def test_vacuum_profile_is_what_it_always_was():
 
 
 def test_unknown_gripper_gets_the_vacuum_profile():
-    assert profile_for("robotiq") is SUCTION
+    assert profile_for("unknown") is SUCTION
     assert profile_for("plate") is PLATE
     assert profile_for(None) is SUCTION
 

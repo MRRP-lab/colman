@@ -8,9 +8,6 @@
     <xacro:if value="${'$(arg gripper_type)' == 'plate'}">
         <xacro:include filename="gripper.srdf.xacro"/>
     </xacro:if>
-    <xacro:if value="${'$(arg gripper_type)' == 'robotiq'}">
-        <xacro:include filename="robotiq.srdf.xacro"/>
-    </xacro:if>
     <xacro:if value="${'$(arg gripper_type)' == 'suction'}">
         <xacro:include filename="vacuum_gripper.xacro"/>
     </xacro:if>

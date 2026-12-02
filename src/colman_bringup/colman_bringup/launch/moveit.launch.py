@@ -22,7 +22,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "gripper_type",
             default_value="plate",
-            description="Which gripper to load 'plate' or 'robotiq'",
+            description="Which gripper to load: 'suction' or 'plate'",
         ),
         DeclareLaunchArgument(
             "use_camera", default_value="true", description="Include camera on robot"
@@ -46,21 +46,4 @@ def generate_launch_description():
         }.items(),
     )
 
-    moveit_robotiq = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution(
-                [
-                    FindPackageShare("colman_moveit_config"),
-                    "launch",
-                    "colman_moveit_robotiq.launch.py",
-                ]
-            )
-        ),
-        condition=IfCondition(PythonExpression(["'", gripper_type, "' == 'robotiq'"])),
-        launch_arguments={
-            "use_sim_time": use_sim_time,
-            "use_camera": use_camera,
-        }.items(),
-    )
-
-    return LaunchDescription(declared_arguments + [moveit_custom, moveit_robotiq])
+    return LaunchDescription(declared_arguments + [moveit_custom])

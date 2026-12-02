@@ -10,7 +10,6 @@ moveit_simple_controller_manager:
   controller_names:
     - scaled_joint_trajectory_controller
     - gripper_controller
-    - robotiq_gripper_controller
 
   scaled_joint_trajectory_controller:
     type: FollowJointTrajectory
@@ -28,12 +27,5 @@ moveit_simple_controller_manager:
     type: GripperCommand
     joints:
       - servotodrivegear
-    action_ns: gripper_cmd
-    default: true
-
-  robotiq_gripper_controller:
-    type: GripperCommand
-    joints:
-      - robotiq_85_left_knuckle_joint
     action_ns: gripper_cmd
     default: true
