@@ -9,7 +9,7 @@ from moveit_configs_utils import MoveItConfigsBuilder
 
 
 def generate_launch_description():
-    gripper_type = LaunchConfiguration("gripper_type")
+    gripper_type = LaunchConfiguration("gripper")
     demo = LaunchConfiguration("demo")
 
     moveit_py_yaml = os.path.join(
@@ -47,7 +47,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("gripper_type", default_value="suction"),
+            DeclareLaunchArgument("gripper", default_value="suction"),
             DeclareLaunchArgument("demo"),
             demo_node,
         ]

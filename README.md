@@ -198,13 +198,13 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | Group | Task | What it does |
 | --- | --- | --- |
 | **Whole environment** | `stack` | Whole voice-controlled pipeline |
-| | `stack-dry` | Same without the arm driver, with `dry_run:=true` |
+| | `stack-dry` | Same without the arm driver, with `dry:=true` |
 | | `sim` | Gazebo with the UR3e. `depth:=true` adds the depth camera, `world:=<file>` picks a world, and `pixi run -e yolo sim yolo:=true` adds YOLO |
 | **One per node** | `driver` | Driver supervisor that recovers the UR arm in place |
 | | `camera` | A camera publisher and an image window showing it. `camera:=overhead` picks the overhead camera (default `wrist`), `viewer:=false` skips the window |
 | | `detector` | AprilTag detector; `camera:=overhead` picks the overhead camera (default `wrist`) |
 | | `world-state` | `world_state`: fuses both cameras into the table state |
-| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place`. `gripper_type:=plate` for the plate gripper (default `suction`) |
+| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place`. `gripper:=plate` for the plate gripper (default `suction`) |
 | | `gripper` | Servo gripper node for the plate gripper |
 | | `mic` | Speech-to-text node; `-p input_device:=<name or index>` picks another microphone |
 | | `speak` | Kokoro text-to-speech node |
@@ -395,7 +395,7 @@ are skipped because they disagree with `ruff`'s formatting.
 
 | Node | Parameter | Default | Meaning |
 | --- | --- | --- | --- |
-| `stack.launch.py` | `dry_run` | `false` | Passed to `llm_node`; canned tool results, the arm is not moved by the LLM |
+| `stack.launch.py` | `dry` | `false` | Passed to `llm_node`; canned tool results, the arm is not moved by the LLM |
 | | `driver` | `true` | Start the arm driver supervisor (`false` if one is already running) |
 | | `robot_ip` | `192.168.56.101` | The UR's address |
 | | `mic` | `TONOR` | Microphone name (matched by substring) or index; empty for the system default |

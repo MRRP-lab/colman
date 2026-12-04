@@ -1,7 +1,7 @@
 """Start everything for the voice-controlled cube stacking demo.
 
 Arm driver, wrist and overhead cameras, AprilTag detectors, motion server, speech in,
-LLM and speech out. Run with `pixi run stack`. Pass `dry_run:=true` for canned LLM tool
+LLM and speech out. Run with `pixi run stack`. Pass `dry:=true` for canned LLM tool
 results (no arm moves) or `driver:=false` if the arm driver is already running.
 `gripper_type:=plate` uses the Pico servo gripper (the robotic-gripper Pico sketch).
 The microphone is found by name (`mic:=TONOR` by default); pass `mic:=<name or index>`
@@ -27,7 +27,7 @@ def include(package, *path, **args):
 
 
 def generate_launch_description():
-    dry_run = LaunchConfiguration("dry_run")
+    dry_run = LaunchConfiguration("dry")
     driver = LaunchConfiguration("driver")
     robot_ip = LaunchConfiguration("robot_ip")
     mic = LaunchConfiguration("mic")
@@ -35,7 +35,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("dry_run", default_value="false"),
+            DeclareLaunchArgument("dry", default_value="false"),
             DeclareLaunchArgument("driver", default_value="true"),
             DeclareLaunchArgument("robot_ip", default_value="192.168.56.101"),
             DeclareLaunchArgument("mic", default_value="TONOR"),

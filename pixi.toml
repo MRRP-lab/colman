@@ -19,7 +19,7 @@ select = ["E", "F", "I"]
 # Whole environment. Extra arguments are appended to the command, e.g.
 # `pixi run sim depth:=true` or `pixi run stack mic:=2`.
 stack = "ros2 launch colman_bringup stack.launch.py"
-stack-dry = "ros2 launch colman_bringup stack.launch.py dry_run:=true driver:=false"
+stack-dry = "ros2 launch colman_bringup stack.launch.py dry:=true driver:=false"
 sim = "ros2 launch colman_bringup colman.launch.py sim:=true"
 
 # One task per node, for running and debugging it on its own.
@@ -29,8 +29,8 @@ camera = "ros2 launch colman_bringup camera.launch.py"
 # `camera:=overhead` for the overhead camera.
 detector = "ros2 launch colman_bringup apriltag.launch.py"
 world-state = "ros2 run colman_perception world_state"
-# `gripper_type:=plate` for the plate gripper.
-motion = "ros2 launch colman_motion motion_server.launch.py gripper_type:=suction"
+# `gripper:=plate` for the plate gripper.
+motion = "ros2 launch colman_motion motion_server.launch.py gripper:=suction"
 gripper = "ros2 run colman_motion servo_gripper"
 mic = "ros2 run colman_audio_input speech_to_text --ros-args -p input_device:=TONOR"
 speak = "ros2 run colman_audio_output kokoro_tts"
