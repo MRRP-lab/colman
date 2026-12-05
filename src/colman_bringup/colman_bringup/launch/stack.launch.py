@@ -6,7 +6,13 @@ results (no arm moves) or `driver:=false` if the arm driver is already running.
 `gripper:=plate` uses the Pico servo gripper (the robotic-gripper Pico sketch).
 The microphone is found by name (`mic:=TONOR` by default); pass `mic:=<name or index>`
 for another one, or `mic:=` for the system default. `python -m sounddevice` lists them.
+When the stack exits (Ctrl+C), it deletes the Fast DDS shared-memory files that no
+process still uses, so a killed run does not leave stale ones behind.
 """
+
+import atexit
+import glob
+import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -26,7 +32,28 @@ def include(package, *path, **args):
     )
 
 
+def remove_unused_dds_shared_memory():
+    """Delete /dev/shm/fastrtps_* files that no running process has mapped."""
+    in_use = set()
+    for maps in glob.glob("/proc/[0-9]*/maps"):
+        try:
+            with open(maps) as f:
+                in_use.update(
+                    line.split()[-1] for line in f if "/dev/shm/fastrtps_" in line
+                )
+        except OSError:
+            pass
+    for path in glob.glob("/dev/shm/fastrtps_*"):
+        if path not in in_use:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+
 def generate_launch_description():
+    # Runs after launch has stopped every child, including on Ctrl+C.
+    atexit.register(remove_unused_dds_shared_memory)
     dry_run = LaunchConfiguration("dry")
     driver = LaunchConfiguration("driver")
     robot_ip = LaunchConfiguration("robot_ip")
