@@ -55,7 +55,7 @@ where kinematic error would show up most.
 
 ## Data collection
 
-- `pixi run capture-wrist-table-edge-views` (`capture_wrist_table_edge_views.py`): 24 stationary views, 6 at each table corner
+- `pixi run ros2 run colman_motion capture_wrist_table_edge_views` (`capture_wrist_table_edge_views.py`): 24 stationary views, 6 at each table corner
   (2 heights, 3 look targets). Saves colour image, median depth, base→tool pose,
   tool→camera pose and both intrinsics per view to `$CALIB_DIR`.
 - `fit_wrist_mount_to_table_edges.py <view dir> [out.yaml]` fits the camera parameters to those views, using

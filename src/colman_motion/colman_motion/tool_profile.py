@@ -16,7 +16,7 @@ conservative direction; low would put the fingertips into the table.
 
 from dataclasses import dataclass
 
-from colman_description.plates import HELD_PLATE_RAD, PLATE_JOINT, OPEN_PLATE_RAD
+from colman_description.plates import HELD_PLATE_RAD, OPEN_PLATE_RAD, PLATE_JOINT
 from colman_description.tools import tip_link
 from colman_description.workcell import CUBE_SIZE_M
 

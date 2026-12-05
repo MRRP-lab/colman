@@ -52,7 +52,7 @@ jobs:
       # It has its own step so a failure uploads the process logs.
       - name: Integration test (mock hardware)
         timeout-minutes: 20
-        run: pixi run test-integration
+        run: pixi run test
       - name: Upload integration logs
         if: failure()
         uses: actions/upload-artifact@v4

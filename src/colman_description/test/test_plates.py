@@ -1,4 +1,4 @@
-"""The plate positions are defined once; the files that cannot import them must agree."""
+"""The plate positions are defined once; files that cannot import them must agree."""
 
 import re
 from pathlib import Path

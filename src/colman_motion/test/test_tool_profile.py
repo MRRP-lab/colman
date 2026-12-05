@@ -3,9 +3,9 @@ from colman_description.tools import TIP_LINKS, tip_link
 from colman_description.workcell import CUBE_SIZE_M
 from colman_motion.arm_control import HELD_CUBE_TOUCH_LINKS, TIP_LINK
 from colman_motion.tool_profile import (
-    PLATE,
     HELD_PLATE_RAD,
     OPEN_PLATE_RAD,
+    PLATE,
     SUCTION,
     profile_for,
 )

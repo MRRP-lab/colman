@@ -597,8 +597,8 @@ def main():
         time.sleep(RESULT_FLUSH_S)
         try:
             released = vacuum.release()
-            # A plate gripper's servo supply (CO0) is cut with the node. The vacuum has no
-            # supply of its own, so it has nothing to cut.
+            # A plate gripper's servo supply (CO0) is cut with the node. The vacuum
+            # has no supply of its own, so it has nothing to cut.
             power_down = getattr(vacuum, "power_down", None)
             if power_down is not None:
                 power_down()

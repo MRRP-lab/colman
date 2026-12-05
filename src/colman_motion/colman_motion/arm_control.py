@@ -58,7 +58,8 @@ class ArmControl(Node):
         self.profile = profile_for(gripper_type)
         self.tip_link = self.profile.tip_link
         # Plate joint values to plan with instead of the ones reported, for a gripper
-        # whose plates move the fingertips a lot between open and closed. None: as given.
+        # whose plates move the fingertips a lot between open and closed. None: as
+        # given.
         self.plates = None
         self._cube_attached = False  # a cube is modelled on the tip in the scene
         self.moveit = moveit
@@ -169,7 +170,7 @@ class ArmControl(Node):
         return state
 
     def set_plates(self, plates):
-        """Plan with the plates at these joint values (None: as the joint states say)."""
+        """Plan with the plates at these joint values (None: as joint states say)."""
         self.plates = plates
 
     def is_valid(self, state):

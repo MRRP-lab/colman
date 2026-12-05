@@ -17,7 +17,7 @@ views it was fitted to, e.g. the 2026-10-26 fit, `calib_data_20261026_1156/calib
 ## Pipeline
 
 ```
-pixi run capture-wrist-table-edge-views        →  $CALIB_DIR/view_NN.npz + view_NN_rgb.png   (24 views)
+pixi run ros2 run colman_motion capture_wrist_table_edge_views        →  $CALIB_DIR/view_NN.npz + view_NN_rgb.png   (24 views)
 python fit_wrist_mount_to_table_edges.py <view dir> <view dir>/wrist_mount_and_table_edges_fit.yaml
 ```
 

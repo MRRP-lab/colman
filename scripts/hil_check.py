@@ -9,8 +9,8 @@ fixed sequence over the normal ROS interfaces and records pass/fail per step:
 
 Usage (dry run first, it sends nothing):
 
-    pixi run hil-check --dry-run
-    pixi run hil-check --i-am-at-the-robot --cycles 3
+    pixi run python scripts/hil_check.py --dry-run
+    pixi run python scripts/hil_check.py --i-am-at-the-robot --cycles 3
 
 See docs/hil_checklist.md. Importing this module never touches ROS or the arm.
 """

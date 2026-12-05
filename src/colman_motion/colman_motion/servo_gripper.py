@@ -9,10 +9,10 @@ applied a command it echoes the same two bytes back, and this node checks for th
 
 THE ECHO SAYS NOTHING ABOUT THE PLATES. It only means the Pico received the command and
 applied it (it set the servo's pulse width). A hobby servo takes a pulse width and
-reports nothing, so the Pico cannot know where the plates are or whether they stalled on a
-cube. The position published on /joint_states is therefore still the commanded position
-slewed at MAX_SPEED_RAD_S, not a measurement. A sketch that was not reflashed with the
-echo never answers, which shows up as a warning on every goal.
+reports nothing, so the Pico cannot know where the plates are or whether they stalled
+on a cube. The position published on /joint_states is therefore still the commanded
+position slewed at MAX_SPEED_RAD_S, not a measurement. A sketch that was not
+reflashed with the echo never answers, which shows up as a warning on every goal.
 
 Nothing else may be written to the port: the sketch only consumes one byte when it is
 not `'a'`, so a stray byte would misframe the next command. With `send_commands:=false`
@@ -29,9 +29,9 @@ import rclpy
 from colman_description.plates import (
     CLOSED_BYTE,
     CLOSED_PLATE_RAD,
-    PLATE_JOINT,
     OPEN_BYTE,
     OPEN_PLATE_RAD,
+    PLATE_JOINT,
 )
 from control_msgs.action import GripperCommand
 from rclpy.action import ActionServer, CancelResponse, GoalResponse

@@ -6,9 +6,9 @@ the tests. The files that cannot import Python (the joint limit in gripper_descr
 joint_limits.yaml and the "Open" and "Closed" states in the two SRDF files) are checked
 against these by test_plates.py, so changing a value here without them fails a test.
 
-To change how far the plates open, change OPEN_PLATE_RAD, OPEN_BYTE and those files, then
-re-measure HELD_PLATE_RAD: the angle-to-byte mapping is linear between the two ends, so
-moving an end moves every position in between.
+To change how far the plates open, change OPEN_PLATE_RAD, OPEN_BYTE and those files,
+then re-measure HELD_PLATE_RAD: the angle-to-byte mapping is linear between the two
+ends, so moving an end moves every position in between.
 """
 
 PLATE_JOINT = "servotodrivegear"

@@ -91,11 +91,11 @@ class ServoGripperControl(Node):
         self.create_service(Trigger, "/release", self.release_cb)
 
     def power_down(self):
-        """Open the plates and cut the servo's supply (CO0). Run when the node shuts down.
+        """Open the plates and cut the servo's supply (CO0), when the node shuts down.
 
-        The plates are opened first, because a servo with no supply lets go of whatever it
-        holds anyway and this way it is let go in a controlled way. Needs the node to be
-        spinning, since the set_io reply is handled by the executor.
+        The plates are opened first, because a servo with no supply lets go of whatever
+        it holds anyway and this way it is let go in a controlled way. Needs the node to
+        be spinning, since the set_io reply is handled by the executor.
         """
         self.shutting_down = True  # nothing switches the supply back on after this
         self.release()
