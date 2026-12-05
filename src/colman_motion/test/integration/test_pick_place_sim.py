@@ -98,7 +98,7 @@ def stack(tmp_path_factory):
             "motion_server",
             [
                 "ros2", "launch", "colman_motion", "motion_server.launch.py",
-                f"gripper_type:={GRIPPER_TYPE}",
+                f"gripper:={GRIPPER_TYPE}",
             ],
         )  # fmt: skip
         yield stack

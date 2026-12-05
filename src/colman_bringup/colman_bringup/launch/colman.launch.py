@@ -17,7 +17,7 @@ def generate_launch_description():
             "moveit", default_value="true", description="Launch MoveIt"
         ),
         DeclareLaunchArgument(
-            "gripper_type",
+            "gripper",
             default_value="plate",
             description="Which gripper to load: 'suction' or 'plate'",
         ),
@@ -36,7 +36,7 @@ def generate_launch_description():
     ]
 
     bringup_launch = FindPackageShare("colman_bringup")
-    gripper_type = LaunchConfiguration("gripper_type")
+    gripper_type = LaunchConfiguration("gripper")
     use_camera = LaunchConfiguration("use_camera")
 
     # call the template bringup for common nodes

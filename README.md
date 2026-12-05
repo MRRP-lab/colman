@@ -148,7 +148,7 @@ Talk to the robot with the microphone and speaker. `dry_run` gives canned tool r
 moves nothing:
 
 ```bash
-pixi run stack-dry
+pixi run stack dry:=true driver:=false
 ```
 
 Without a microphone, publish text instead (`pixi run speak` must be running to hear the
@@ -158,7 +158,7 @@ reply):
 ros2 topic pub --once /speech_text std_msgs/msg/String "{data: 'stack the white cubes'}"
 ```
 
-`stack-dry` starts the cameras, detectors, `world_state` and motion server too, so it needs
+That command starts the cameras, detectors, `world_state` and motion server too, so it needs
 the cameras. To run just the three voice nodes:
 
 ```bash
@@ -198,13 +198,12 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | Group | Task | What it does |
 | --- | --- | --- |
 | **Whole environment** | `stack` | Whole voice-controlled pipeline |
-| | `stack-dry` | Same without the arm driver, with `dry_run:=true` |
 | | `sim` | Gazebo with the UR3e. `depth:=true` adds the depth camera, `world:=<file>` picks a world, and `pixi run -e yolo sim yolo:=true` adds YOLO |
 | **One per node** | `driver` | Driver supervisor that recovers the UR arm in place |
 | | `camera` | A camera publisher and an image window showing it. `camera:=overhead` picks the overhead camera (default `wrist`), `viewer:=false` skips the window |
 | | `detector` | AprilTag detector; `camera:=overhead` picks the overhead camera (default `wrist`) |
 | | `world-state` | `world_state`: fuses both cameras into the table state |
-| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place`. `gripper_type:=plate` for the plate gripper (default `suction`) |
+| | `motion` | Motion server: `/move_to`, `/move_pose`, `/pick`, `/place`. `gripper:=plate` for the plate gripper (default `suction`) |
 | | `gripper` | Servo gripper node for the plate gripper |
 | | `mic` | Speech-to-text node; `-p input_device:=<name or index>` picks another microphone |
 | | `speak` | Kokoro text-to-speech node |
@@ -212,11 +211,11 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | **Arm services** | `stop`, `resume` | Call `/stop` and `/resume` |
 | **Build** | `build` | `colcon build --symlink-install --base-paths src` |
 | | `clean` | Remove `build/`, `install/` and `log/` |
-| **Testing** | `test` | Motion server against mock UR hardware, plus the hil-check script's own tests. No arm needed |
+| **Testing** | `test` | Software tests: motion server against mock UR hardware, plus the hil-check script's own tests. No arm needed |
+| | `test-hardware` | Hardware tests on the real arm (3 cycles). Refuses until you add `--i-am-at-the-robot`; `--dry-run` prints the plan |
 | **Code style** | `fmt`, `lint` | `ruff format` and `ruff check --fix` on `src/` and `scripts/` |
 
 Everything else runs directly: `pixi run ros2 topic list` or `pixi run rqt_graph` to inspect a system,
-`pixi run python scripts/hil_check.py` for the hardware-in-the-loop run on the real arm,
 `pixi run ros2 launch colman_motion demo.launch.py demo:=demo_circle` for a standalone demo, and
 `pixi run ros2 run <package> <tool>` for the camera calibration tools (see
 [`camera_pose_calibration/README.md`](camera_pose_calibration/README.md)).
@@ -373,7 +372,7 @@ table. The map, the numbers and how they were computed are in
   cubes and poses.
 - The node refuses to move without a fresh `/world_state`.
 - Never give the LLM raw joint positions, Cartesian coordinates, topic or action names.
-- The arm and vacuum are not simulated in `stack-dry`: with `driver:=false` there are no
+- The arm and vacuum are not simulated with `dry:=true driver:=false`: with `driver:=false` there are no
   joint states and nothing moves.
 
 ## 14. Testing and CI
@@ -383,7 +382,7 @@ table. The map, the numbers and how they were computed are in
 | Lint and format | `pixi run lint`, `pixi run fmt` (`ruff`, rules `E`, `F`, `I`) |
 | Unit tests | `pixi run colcon test --event-handlers console_direct+ --pytest-args -k "not flake8 and not pep257"` |
 | Integration test | `pixi run test`: the real motion server and MoveIt against mock UR hardware and fake tags, with no Gazebo or display |
-| Hardware in the loop | `pixi run python scripts/hil_check.py --dry-run`, then `pixi run python scripts/hil_check.py --i-am-at-the-robot --cycles 3`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
+| Hardware in the loop | `pixi run test-hardware --dry-run`, then `pixi run test-hardware --i-am-at-the-robot`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
 | Runner self-test | included in `pixi run test` |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests:
@@ -395,7 +394,7 @@ are skipped because they disagree with `ruff`'s formatting.
 
 | Node | Parameter | Default | Meaning |
 | --- | --- | --- | --- |
-| `stack.launch.py` | `dry_run` | `false` | Passed to `llm_node`; canned tool results, the arm is not moved by the LLM |
+| `stack.launch.py` | `dry` | `false` | Passed to `llm_node`; canned tool results, the arm is not moved by the LLM |
 | | `driver` | `true` | Start the arm driver supervisor (`false` if one is already running) |
 | | `robot_ip` | `192.168.56.101` | The UR's address |
 | | `mic` | `TONOR` | Microphone name (matched by substring) or index; empty for the system default |
