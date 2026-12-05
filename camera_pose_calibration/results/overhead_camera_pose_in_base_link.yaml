@@ -1,6 +1,3 @@
-# Provenance note: the grid_data/ and colman-processing/ paths under `fit:` name the capture
-# folders used for the original fit. They are not kept in this repo (grid_data/ was removed);
-# the fit inputs that are kept are in camera_pose_calibration/data/.
 child_frame: overhead_camera_optical_frame
 fit:
   edges:
@@ -17,49 +14,80 @@ fit:
   sigma_corner_px: 0.15
   sigma_edge_px: 0.4
   table_edges_from_wrist_table_edge_fit_file: colman-processing/calib_data_20261026_1156/calibration.yaml
-parent_frame: base_link
-quaternion_xyzw:
-- 0.7106552249855365
-- -0.702763164956181
-- -0.028023599607622213
-- 0.017543176638587402
-rotation_matrix:
-- - 0.01067722369161984
-  - -0.9978613842910209
-  - -0.064487631643954
-- - -0.9998278761228832
-  - -0.011632341868411021
-  - 0.014453606825319355
-- - -0.015172838292277929
-  - 0.06432220738954471
-  - -0.9978138296369182
-static_transform_args:
-- '0.33275'
-- '0.05225'
-- '1.82645'
-- '0.71066'
-- '-0.70276'
-- '-0.02802'
-- '0.01754'
-- base_link
-- overhead_camera_optical_frame
-translation_m:
-- 0.33275081007205215
-- 0.05225361890645422
-- 1.826447281349554
 fit_overhead_pose_to_touched_points:
-  method: 8 circles touched with the vacuum nozzle, camera pose only (intrinsics fixed),
-    projected onto the mean touched height
   data: touch_off_data/
-  points: 8
-  rms_mm: 0.41
-  worst_mm: 0.71
+  error_before_mm: 2.83
   leave_one_out_mean_mm: 0.86
   leave_one_out_worst_mm: 2.76
-  error_before_mm: 2.83
+  method: 8 circles touched with the vacuum nozzle, camera pose only (intrinsics fixed),
+    projected onto the mean touched height
+  note: touched z includes the nozzle's rubber compression; the table is not known
+    to be level
+  points: 8
   previous_translation_m:
   - 0.342209967508181
   - 0.04808542944111356
   - 1.8301225839911397
-  note: touched z includes the nozzle's rubber compression; the table is not known
-    to be level
+  rms_mm: 0.41
+  worst_mm: 0.71
+parent_frame: base_link
+quaternion_xyzw:
+- 0.7087432704368953
+- -0.7040898171687726
+- -0.037516490253757244
+- 0.023087202704048477
+recalibration_2026_12_02_superseded:
+  base_origin_check: projects within about 4 mm of the visible centre of the robot
+    base
+  edge_shift_from_grid_fit_mm:
+  - -4.954329229224826
+  - -88.02727453835881
+  edge_yaw_deg: 0.6699140915940565
+  grid_scale_before_after: 0.9946-1.0184 -> 0.9997-1.0003
+  method: tilt and height from 6 grid placements (fit_overhead_tilt_and_height_to_grids);
+    camera x, y and yaw from the four table edges with tilt and height fixed
+  not_validated: no touched-point check; table edge geometry is the nominal hand-measured
+    one at z=-0.005
+recalibration_2026_12_04:
+  data: camera_pose_calibration/data/overhead_regrid_2026-12-04 (p1..p6)
+  edge_shift_from_grid_fit_mm:
+  - 10.2
+  - 83.1
+  edge_yaw_deg: -0.94
+  grid_fit_height_change_mm: 15.5
+  grid_fit_tilt_deg:
+  - 0.515
+  - 1.071
+  grid_scale_before_after: 0.9840-0.9998 -> 0.9990-1.0009
+  method: 'tilt and height from 6 grid placements (4 corners + centre at two orientations;
+    fit_overhead_tilt_and_height_to_grids); camera x, y and yaw from the +y, -y and
+    near table edges (rms 0.33 px) with tilt and height fixed. Far edge dropped: clutter
+    in the way'
+  not_validated: no touched-point check; near edge is the nominal hand-measured x=0.09
+    m, so x is good to about 20 mm; Z_SLOPE/Z_OFFSET were fitted for the old camera
+    height
+  old_pose_base_origin_error: about 80 mm sideways of the robot base
+rotation_matrix:
+- - 0.005700084636568066
+  - -0.9963055377725571
+  - -0.0856900486571874
+- - -0.999770141033489
+  - -0.007449020861093033
+  - 0.02010415842775027
+- - -0.020668191333859866
+  - 0.08555575662657768
+  - -0.9961189880606839
+static_transform_args:
+- '0.37572'
+- '0.03162'
+- '1.82884'
+- '0.70874'
+- '-0.70409'
+- '-0.03752'
+- '0.02309'
+- base_link
+- overhead_camera_optical_frame
+translation_m:
+- 0.37571936428109526
+- 0.03161732219391905
+- 1.828837879613146
