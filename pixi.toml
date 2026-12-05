@@ -45,18 +45,12 @@ build = "colcon build --symlink-install --base-paths src"
 clean = "rm -rf build install log"
 fmt = "ruff format src/ scripts/"
 lint = "ruff check --fix src/ scripts/"
-# Offline tests (no arm): `test` runs both of the next two.
-test = { depends-on = ["test-integration", "test-hil-check"] }
-# The motion server against mock UR hardware (no Gazebo, no arm).
-test-integration = "pytest -v -s --basetemp=build/integration_logs src/colman_motion/test/integration"
-# The unit tests of scripts/hil_check.py itself.
-test-hil-check = "pytest -v scripts/test_hil_check.py"
-# Hardware-in-the-loop run against the running stack; see docs/hil_checklist.md. Extra
-# arguments are appended, e.g. `pixi run hil-run --cycles 10`.
-# Print the plan and send nothing to the arm:
-hil-plan = "python scripts/hil_check.py --dry-run --cycles 3"
-# Run it for real: MOVES THE ARM, so stand at the robot:
-hil-run = "python scripts/hil_check.py --i-am-at-the-robot --cycles 3"
+# Software tests, no arm needed: the motion server against mock UR hardware (no Gazebo), and
+# the unit tests of scripts/hil_check.py.
+test = "pytest -v -s --basetemp=build/integration_logs src/colman_motion/test/integration scripts/test_hil_check.py"
+# Hardware tests on the running stack and the real arm; see docs/hil_checklist.md. It refuses
+# to move the arm until you add `--i-am-at-the-robot`; add `--dry-run` to print the plan.
+test-hardware = "python scripts/hil_check.py --cycles 3"
 
 [activation.env]
 # Lets large camera images reach other ROS processes; see the comments in the file.

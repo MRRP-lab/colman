@@ -211,11 +211,8 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | **Arm services** | `stop`, `resume` | Call `/stop` and `/resume` |
 | **Build** | `build` | `colcon build --symlink-install --base-paths src` |
 | | `clean` | Remove `build/`, `install/` and `log/` |
-| **Testing** | `test` | `test-integration` and `test-hil-check`. No arm needed |
-| | `test-integration` | Motion server against mock UR hardware |
-| | `test-hil-check` | The hil-check script's own tests |
-| **Hardware in the loop** | `hil-plan` | Print what the real-arm reliability run will do; sends nothing |
-| | `hil-run` | The real-arm reliability run (3 cycles). Moves the arm: stand at the robot |
+| **Testing** | `test` | Software tests: motion server against mock UR hardware, plus the hil-check script's own tests. No arm needed |
+| | `test-hardware` | Hardware tests on the real arm (3 cycles). Refuses until you add `--i-am-at-the-robot`; `--dry-run` prints the plan |
 | **Code style** | `fmt`, `lint` | `ruff format` and `ruff check --fix` on `src/` and `scripts/` |
 
 Everything else runs directly: `pixi run ros2 topic list` or `pixi run rqt_graph` to inspect a system,
@@ -385,7 +382,7 @@ table. The map, the numbers and how they were computed are in
 | Lint and format | `pixi run lint`, `pixi run fmt` (`ruff`, rules `E`, `F`, `I`) |
 | Unit tests | `pixi run colcon test --event-handlers console_direct+ --pytest-args -k "not flake8 and not pep257"` |
 | Integration test | `pixi run test`: the real motion server and MoveIt against mock UR hardware and fake tags, with no Gazebo or display |
-| Hardware in the loop | `pixi run hil-plan`, then `pixi run hil-run`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
+| Hardware in the loop | `pixi run test-hardware --dry-run`, then `pixi run test-hardware --i-am-at-the-robot`. See [`docs/hil_checklist.md`](docs/hil_checklist.md). Not part of CI. |
 | Runner self-test | included in `pixi run test` |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests:
