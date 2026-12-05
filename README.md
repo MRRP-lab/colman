@@ -148,7 +148,7 @@ Talk to the robot with the microphone and speaker. `dry_run` gives canned tool r
 moves nothing:
 
 ```bash
-pixi run stack-dry
+pixi run stack dry:=true driver:=false
 ```
 
 Without a microphone, publish text instead (`pixi run speak` must be running to hear the
@@ -158,7 +158,7 @@ reply):
 ros2 topic pub --once /speech_text std_msgs/msg/String "{data: 'stack the white cubes'}"
 ```
 
-`stack-dry` starts the cameras, detectors, `world_state` and motion server too, so it needs
+That command starts the cameras, detectors, `world_state` and motion server too, so it needs
 the cameras. To run just the three voice nodes:
 
 ```bash
@@ -198,7 +198,6 @@ appended to the command, so `pixi run stack mic:=2` and `pixi run sim depth:=tru
 | Group | Task | What it does |
 | --- | --- | --- |
 | **Whole environment** | `stack` | Whole voice-controlled pipeline |
-| | `stack-dry` | Same without the arm driver, with `dry:=true` |
 | | `sim` | Gazebo with the UR3e. `depth:=true` adds the depth camera, `world:=<file>` picks a world, and `pixi run -e yolo sim yolo:=true` adds YOLO |
 | **One per node** | `driver` | Driver supervisor that recovers the UR arm in place |
 | | `camera` | A camera publisher and an image window showing it. `camera:=overhead` picks the overhead camera (default `wrist`), `viewer:=false` skips the window |
@@ -373,7 +372,7 @@ table. The map, the numbers and how they were computed are in
   cubes and poses.
 - The node refuses to move without a fresh `/world_state`.
 - Never give the LLM raw joint positions, Cartesian coordinates, topic or action names.
-- The arm and vacuum are not simulated in `stack-dry`: with `driver:=false` there are no
+- The arm and vacuum are not simulated with `dry:=true driver:=false`: with `driver:=false` there are no
   joint states and nothing moves.
 
 ## 14. Testing and CI

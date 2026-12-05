@@ -17,9 +17,9 @@ select = ["E", "F", "I"]
 
 [tasks]
 # Whole environment. Extra arguments are appended to the command, e.g.
-# `pixi run sim depth:=true` or `pixi run stack mic:=2`.
+# `pixi run sim depth:=true` or `pixi run stack mic:=2`; `pixi run stack dry:=true driver:=false` tries the voice path
+# with no arm.
 stack = "ros2 launch colman_bringup stack.launch.py"
-stack-dry = "ros2 launch colman_bringup stack.launch.py dry:=true driver:=false"
 sim = "ros2 launch colman_bringup colman.launch.py sim:=true"
 
 # One task per node, for running and debugging it on its own.

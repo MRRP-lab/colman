@@ -44,7 +44,7 @@ A normal simulated startup is:
 pixi run sim
 ```
 
-The real-arm, voice-controlled stack is a separate launch file, `stack.launch.py` (`pixi run stack`). It starts the driver supervisor, the camera publisher, both AprilTag detectors, `world_state`, the motion server, Kokoro, the Parakeet microphone node and `llm_node`. `pixi run stack-dry` is the same without the arm driver and with `dry:=true`, for trying the voice and LLM path with no robot connected; it has no joint states, so it does not move anything. See "Operating the real arm".
+The real-arm, voice-controlled stack is a separate launch file, `stack.launch.py` (`pixi run stack`). It starts the driver supervisor, the camera publisher, both AprilTag detectors, `world_state`, the motion server, Kokoro, the Parakeet microphone node and `llm_node`. `pixi run stack dry:=true driver:=false` is the same without the arm driver and with the LLM in dry-run mode, for trying the voice and LLM path with no robot connected; it has no joint states, so it does not move anything. See "Operating the real arm".
 
 This launches the following general layers.
 

@@ -11,7 +11,7 @@ Design for adding voice-driven control to the robot. For how the rest of the rep
 - `colman_bringup` has a driver supervisor (`pixi run driver`) that recovers the UR arm in place.
 - `colman_llm` exists and every step of Order of work is done: the node answers `/speech_text` through Claude, the `pick_and_place` tool sends `/pick` then `/place` goals, a spoken stop word calls `/stop` and cancels the active goal before anything is queued, and the `stop_robot` and `resume_robot` tools call `/stop` and `/resume`. A `dry_run` parameter swaps in a fake executor with canned results for use without an arm. Claude is offered `stack_cube`, `pick_and_place`, `go_to_pose`, `release_cube`, `report_state`, `stop_robot` and `resume_robot`; see Cube stacking demo.
 - `colman_perception` has a second AprilTag detector for the fixed overhead camera and a `world_state` node that fuses both detectors into `tag_N` frames and the `/world_state` topic (`colman_interfaces/msg/WorldState`): which cube is on which, which cubes are hidden by the arm, and whether the overhead camera is alive. The LLM node and the motion server both plan from it.
-- `pixi run stack` starts the whole pipeline (driver, cameras, detectors, `world_state`, motion server, Kokoro, Parakeet and `llm_node`); `pixi run stack-dry` runs it without the arm driver and with `dry_run:=true`.
+- `pixi run stack` starts the whole pipeline (driver, cameras, detectors, `world_state`, motion server, Kokoro, Parakeet and `llm_node`); `pixi run stack dry:=true driver:=false` runs it without the arm driver and with the LLM in dry-run mode.
 
 The `Pick` action takes a `frame` (for example `tag_3`) and an optional `place_location`, and reports a `stage` as feedback. The `Place` action takes a `location` frame and an optional `position`. Both return `success` and `message`.
 
@@ -265,7 +265,7 @@ Kokoro speaks the response
 7. (Done) Tune the system prompt against a list of real spoken phrases.
 8. (Done) Add `go_to_pose`, `release_cube` and `report_state`.
 9. (Done) Add `stack_cube`, with stacks read from the overhead camera through `world_state`.
-10. (Done) Add `pixi run stack` and `stack-dry`, which start the whole pipeline.
+10. (Done) Add `pixi run stack`, which starts the whole pipeline.
 11. (Done) Let any cube go on any other and let Claude say what it is doing, with `IGNORE` for speech that is not for the arm.
 12. (Done) Check, in the motion server, that the cube can be placed on its destination before the pick.
 13. (Done) Tell Claude what the table looks like in every request, and let it speak up when the table changes by itself.
