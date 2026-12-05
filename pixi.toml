@@ -45,9 +45,15 @@ build = "colcon build --symlink-install --base-paths src"
 clean = "rm -rf build install log"
 fmt = "ruff format src/ scripts/"
 lint = "ruff check --fix src/ scripts/"
-# Offline tests: the motion server against mock UR hardware (no Gazebo, no arm), and the
-# tests of scripts/hil_check.py.
-test = "pytest -v -s --basetemp=build/integration_logs src/colman_motion/test/integration scripts/test_hil_check.py"
+# Offline tests (no arm): `test` runs both of the next two.
+test = { depends-on = ["test-integration", "test-hil-check"] }
+# The motion server against mock UR hardware (no Gazebo, no arm).
+test-integration = "pytest -v -s --basetemp=build/integration_logs src/colman_motion/test/integration"
+# The unit tests of scripts/hil_check.py itself.
+test-hil-check = "pytest -v scripts/test_hil_check.py"
+# Hardware-in-the-loop run against the running stack. Needs `--dry-run` (print the plan) or
+# `--i-am-at-the-robot --cycles N` (move the arm); see docs/hil_checklist.md.
+hil-check = "python scripts/hil_check.py"
 
 [activation.env]
 # Lets large camera images reach other ROS processes; see the comments in the file.
