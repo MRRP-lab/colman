@@ -92,7 +92,7 @@ def generate_launch_description():
                 output="screen",
             ),
             include("colman_bringup", "launch", "apriltag.launch.py"),
-            include("colman_bringup", "launch", "overhead.launch.py"),
+            include("colman_bringup", "launch", "overhead.launch.py", viewer="false"),
             Node(
                 package="colman_perception",
                 executable="world_state",

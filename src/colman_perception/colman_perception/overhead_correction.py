@@ -17,7 +17,7 @@ at -0.005), and a cube is exactly 50 mm, so n cubes up is -0.005 + 0.05 n.
 
 # The overhead camera's position in base_link: the static_transform_args in
 # config/overhead_camera_pose_in_base_link.yaml (a test keeps them in step).
-CAMERA_XYZ = (0.33275, 0.05225, 1.82645)
+CAMERA_XYZ = (0.37572, 0.03162, 1.82884)
 
 # true z = Z_SLOPE * measured z + Z_OFFSET. Fitted at 4K with the 39.2 mm tag size and
 # the camera pose in config/overhead_camera_pose_in_base_link.yaml, to 22 tags between 1

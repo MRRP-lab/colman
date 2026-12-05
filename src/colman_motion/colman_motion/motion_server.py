@@ -1,3 +1,4 @@
+import math
 import os
 import signal
 import threading
@@ -30,7 +31,7 @@ from colman_motion.tag_lookup import TagLookup
 from colman_motion.vacuum_control import VacuumControl
 from colman_motion.world_scene import WorldScene
 
-REFOCUS_SERVICE = "/oakd_pro/refocus"
+REFOCUS_SERVICE = "/wrist/refocus"
 FIND_TIMEOUT_S = 4.0
 APPROACH_OFFSET_M = 0.1
 EE_OFFSET_M = 0.01
@@ -301,6 +302,13 @@ class MotionServer(Node):
             if goal_handle.is_active:
                 self.finish()
 
+    def away_from_base(self, x, y):
+        """Shift (x, y) outward from the base by the tool's measured offset (0 for
+        the vacuum), so the plates land on the cube."""
+        radius = math.hypot(x, y) or 1.0
+        push = self.arm.profile.pick_radial_offset_m / radius
+        return x + x * push, y + y * push
+
     def pick_cb(self, goal_handle):
         feedback = Pick.Feedback()
         result = Pick.Result()
@@ -321,14 +329,15 @@ class MotionServer(Node):
                 return self.fail(goal_handle, result, error)
 
             tag_translation = tag_pose.translation
+            pick_x, pick_y = self.away_from_base(tag_translation.x, tag_translation.y)
             pick_translation = (
-                tag_translation.x,
-                tag_translation.y,
+                pick_x,
+                pick_y,
                 tag_translation.z - self.arm.profile.ee_offset_m,
             )
             approach_translation = (
-                tag_translation.x,
-                tag_translation.y,
+                pick_x,
+                pick_y,
                 tag_translation.z + self.arm.profile.approach_offset_m,
             )
 
@@ -374,6 +383,11 @@ class MotionServer(Node):
             self.stage(goal_handle, feedback, "approaching")
             if not self.arm.move_to_state(approach_state, self.arm.fast):
                 return self.fail(goal_handle, result, "Approach failed")
+
+            # The gripper has no position feedback, so open it again right before the
+            # fingers go down around the cube, and do not lower if that fails.
+            if open_gripper is not None and not open_gripper():
+                return self.fail(goal_handle, result, "Gripper not open, not lowering")
 
             self.stage(goal_handle, feedback, "lowering")
             if not self.arm.go_straight(*pick_translation, tool, self.arm.slow):
@@ -437,9 +451,10 @@ class MotionServer(Node):
                         f"Turning the tool {turn:.0f} degrees to square the cube"
                     )
                 drop_pose = tag_pose.translation
+                drop_x, drop_y = self.away_from_base(drop_pose.x, drop_pose.y)
                 drop_off = (
-                    drop_pose.x,
-                    drop_pose.y,
+                    drop_x,
+                    drop_y,
                     drop_pose.z + self.arm.profile.drop_offset_m,
                 )
             else:
@@ -582,6 +597,11 @@ def main():
         time.sleep(RESULT_FLUSH_S)
         try:
             released = vacuum.release()
+            # A plate gripper's servo supply (CO0) is cut with the node. The vacuum
+            # has no supply of its own, so it has nothing to cut.
+            power_down = getattr(vacuum, "power_down", None)
+            if power_down is not None:
+                power_down()
             scene.clear_scene()
             executor.shutdown(timeout_sec=1.0)
             rclpy.shutdown()

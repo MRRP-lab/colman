@@ -70,8 +70,19 @@ def generate_launch_description():
         launch_arguments={"camera": "overhead"}.items(),
         condition=IfCondition(LaunchConfiguration("apriltag")),
     )
+    # One window with a dropdown that follows the cameras as they come and go.
+    viewer = Node(
+        package="colman_perception",
+        executable="camera_viewer",
+        condition=IfCondition(LaunchConfiguration("viewer")),
+    )
     return LaunchDescription(
         [
+            DeclareLaunchArgument(
+                "viewer",
+                default_value="true",
+                description="Open the camera viewer to look at the camera feeds",
+            ),
             DeclareLaunchArgument(
                 "apriltag",
                 default_value="true",
@@ -79,5 +90,6 @@ def generate_launch_description():
             ),
             OpaqueFunction(function=make_nodes),
             detector,
+            viewer,
         ]
     )

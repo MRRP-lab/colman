@@ -16,13 +16,13 @@ class CameraInfoRepublisher(Node):
         super().__init__("camera_info_republisher")
 
         self.declare_parameter("baseline_m", 0.075)
-        self.declare_parameter("left_camera_info_in", "/oakd_pro/left/camera_info")
-        self.declare_parameter("right_camera_info_in", "/oakd_pro/right/camera_info")
+        self.declare_parameter("left_camera_info_in", "/wrist/left/camera_info")
+        self.declare_parameter("right_camera_info_in", "/wrist/right/camera_info")
         self.declare_parameter(
-            "left_camera_info_out", "/oakd_pro/left/camera_info_calibrated"
+            "left_camera_info_out", "/wrist/left/camera_info_calibrated"
         )
         self.declare_parameter(
-            "right_camera_info_out", "/oakd_pro/right/camera_info_calibrated"
+            "right_camera_info_out", "/wrist/right/camera_info_calibrated"
         )
         self.declare_parameter("left_frame_id", "")
         self.declare_parameter("right_frame_id", "")

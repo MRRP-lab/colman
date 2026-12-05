@@ -249,7 +249,7 @@ Everything else runs directly: `pixi run ros2 topic list` or `pixi run rqt_graph
 | `/place` (`Place`) | `location` frame, or `position` | Drops one cube height above the tag, square with the cube below. |
 
 **Services** (`std_srvs/Trigger`): `/stop`, `/resume` (the arm), `/grasp`, `/release`
-(the vacuum), `/oakd_pro/refocus`.
+(the vacuum), `/wrist/refocus`.
 
 **Topics**
 
@@ -259,7 +259,7 @@ Everything else runs directly: `pixi run ros2 topic list` or `pixi run rqt_graph
 | `llm_response` | `std_msgs/String` | `llm_node` → `kokoro_tts` |
 | `tts_speaking` | `std_msgs/Bool` (transient local) | `kokoro_tts` → `speech_to_text` (mute) |
 | `/world_state` | `colman_interfaces/WorldState` | `world_state` → `llm_node`, `motion_server` |
-| `/oakd_pro/*`, `/overhead/*` | images, camera info | `camera_publisher` → detectors |
+| `/wrist/*`, `/overhead/*` | images, camera info | `camera_publisher` → detectors |
 | `/joint_states` | `sensor_msgs/JointState` | UR driver |
 
 **TF frames**: `tag_N` (the fused pose of cube N, used for picking), `wrist_tag_N` and

@@ -67,8 +67,8 @@
       <sensor name="oakd_pro_left_${mount_point}" type="camera">
         <pose>0.0375 0 0 0 ${-pi/2} ${-pi/2}</pose>
         <always_on>true</always_on>
-        <topic>oakd_pro/left/image</topic>
-        <camera_info_topic>oakd_pro/left/camera_info</camera_info_topic>
+        <topic>wrist/left/image</topic>
+        <camera_info_topic>wrist/left/camera_info</camera_info_topic>
         <update_rate>30</update_rate>
         <camera>
           <horizontal_fov>1.3963</horizontal_fov>
@@ -91,8 +91,8 @@
       <sensor name="oakd_pro_right_${mount_point}" type="camera">
         <pose>-0.0375 0 0 0 ${-pi/2} ${-pi/2}</pose>
         <always_on>true</always_on>
-        <topic>oakd_pro/right/image</topic>
-        <camera_info_topic>oakd_pro/right/camera_info</camera_info_topic>
+        <topic>wrist/right/image</topic>
+        <camera_info_topic>wrist/right/camera_info</camera_info_topic>
         <update_rate>30</update_rate>
         <camera>
           <horizontal_fov>1.3963</horizontal_fov>
@@ -115,8 +115,8 @@
       <sensor name="oakd_pro_rgb_${mount_point}" type="camera">
         <pose>0 0 0 0 ${-pi/2} ${-pi/2}</pose>
         <always_on>true</always_on>
-        <topic>oakd_pro/rgb/image</topic>
-        <camera_info_topic>oakd_pro/rgb/camera_info</camera_info_topic>
+        <topic>wrist/rgb/image</topic>
+        <camera_info_topic>wrist/rgb/camera_info</camera_info_topic>
         <update_rate>30</update_rate>
         <camera>
           <horizontal_fov>1.1519</horizontal_fov>

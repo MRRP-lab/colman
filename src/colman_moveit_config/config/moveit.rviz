@@ -16,7 +16,7 @@ Visualization Manager:
     - Class: rviz_default_plugins/PointCloud2
       Name: PointCloud2
       Topic:
-        Value: /oakd_pro/depth/points2
+        Value: /wrist/depth/points2
         Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last

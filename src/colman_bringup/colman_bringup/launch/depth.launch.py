@@ -29,10 +29,10 @@ def generate_launch_description():
         name="camera_info_republisher",
         parameters=[
             {"baseline_m": baseline_m},
-            {"left_camera_info_in": "/oakd_pro/left/camera_info_raw"},
-            {"right_camera_info_in": "/oakd_pro/right/camera_info_raw"},
-            {"left_camera_info_out": "/oakd_pro/left/camera_info"},
-            {"right_camera_info_out": "/oakd_pro/right/camera_info"},
+            {"left_camera_info_in": "/wrist/left/camera_info_raw"},
+            {"right_camera_info_in": "/wrist/right/camera_info_raw"},
+            {"left_camera_info_out": "/wrist/left/camera_info"},
+            {"right_camera_info_out": "/wrist/right/camera_info"},
             {"left_frame_id": "oakd_pro_left_optical_frame_wrist"},
             {"right_frame_id": "oakd_pro_left_optical_frame_wrist"},
         ],
@@ -49,9 +49,9 @@ def generate_launch_description():
             "compressed_depth_image_transport:=fatal",
         ],
         remappings=[
-            ("image", "/oakd_pro/left/image"),
-            ("camera_info", "/oakd_pro/left/camera_info"),
-            ("image_rect", "/oakd_pro/left/image_rect"),
+            ("image", "/wrist/left/image"),
+            ("camera_info", "/wrist/left/camera_info"),
+            ("image_rect", "/wrist/left/image_rect"),
         ],
     )
 
@@ -65,9 +65,9 @@ def generate_launch_description():
             "compressed_depth_image_transport:=fatal",
         ],
         remappings=[
-            ("image", "/oakd_pro/right/image"),
-            ("camera_info", "/oakd_pro/right/camera_info"),
-            ("image_rect", "/oakd_pro/right/image_rect"),
+            ("image", "/wrist/right/image"),
+            ("camera_info", "/wrist/right/camera_info"),
+            ("image_rect", "/wrist/right/image_rect"),
         ],
     )
 
@@ -77,10 +77,10 @@ def generate_launch_description():
         name="disparity",
         condition=IfCondition(enable_pointcloud),
         remappings=[
-            ("left/image_rect", "/oakd_pro/left/image_rect"),
-            ("left/camera_info", "/oakd_pro/left/camera_info"),
-            ("right/image_rect", "/oakd_pro/right/image_rect"),
-            ("right/camera_info", "/oakd_pro/right/camera_info"),
+            ("left/image_rect", "/wrist/left/image_rect"),
+            ("left/camera_info", "/wrist/left/camera_info"),
+            ("right/image_rect", "/wrist/right/image_rect"),
+            ("right/camera_info", "/wrist/right/camera_info"),
         ],
         parameters=[
             {
@@ -106,10 +106,10 @@ def generate_launch_description():
         name="point_cloud",
         condition=IfCondition(enable_pointcloud),
         remappings=[
-            ("left/image_rect_color", "/oakd_pro/left/image_rect"),
-            ("left/camera_info", "/oakd_pro/left/camera_info"),
-            ("right/camera_info", "/oakd_pro/right/camera_info"),
-            ("points2", "/oakd_pro/depth/points2"),
+            ("left/image_rect_color", "/wrist/left/image_rect"),
+            ("left/camera_info", "/wrist/left/camera_info"),
+            ("right/camera_info", "/wrist/right/camera_info"),
+            ("points2", "/wrist/depth/points2"),
         ],
         parameters=[
             {

@@ -7,7 +7,7 @@ from launch_ros.substitutions import FindPackageShare
 # One detector per camera. Each has its own node name (the parameter file is keyed by
 # it), parameter file and image topics. The overhead detector names its tags ovh_tag_N.
 DETECTORS = {
-    "wrist": ("apriltag", "apriltag.yaml", "/oakd_pro"),
+    "wrist": ("apriltag", "apriltag.yaml", "/wrist"),
     "overhead": ("apriltag_overhead", "apriltag_overhead.yaml", "/overhead"),
 }
 

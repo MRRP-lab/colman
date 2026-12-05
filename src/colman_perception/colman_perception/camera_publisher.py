@@ -65,7 +65,7 @@ CameraSettings = namedtuple(
 )
 CAMERAS = {
     "wrist": CameraSettings(
-        "/oakd_pro",
+        "/wrist",
         "oakd_pro_camera_rgb_optical_frame_wrist",
         (1920, 1080),
         60.0,

@@ -4,11 +4,19 @@ Publishes joint `servotodrivegear` on /joint_states and serves the GripperComman
 action that MoveIt's `gripper_controller` (action_ns gripper_cmd) expects.
 
 The sketch (robotic-gripper/software/arduino/arduino.ino) reads two raw bytes at a time,
-`'a'` then an angle 0..255, and drives the servo with a 1000..2000 us pulse. It never
-replies, so the position published here is the commanded position slewed at
-MAX_SPEED_RAD_S, not a measurement. Nothing else may be written to the port: the sketch
-only consumes one byte when it is not `'a'`, so a stray byte would misframe the next
-command. With `send_commands:=false` (simulation only) nothing is written at all.
+`'a'` then an angle 0..255, and drives the servo with a 1000..2000 us pulse. Once it has
+applied a command it echoes the same two bytes back, and this node checks for that echo.
+
+THE ECHO SAYS NOTHING ABOUT THE PLATES. It only means the Pico received the command and
+applied it (it set the servo's pulse width). A hobby servo takes a pulse width and
+reports nothing, so the Pico cannot know where the plates are or whether they stalled
+on a cube. The position published on /joint_states is therefore still the commanded
+position slewed at MAX_SPEED_RAD_S, not a measurement. A sketch that was not
+reflashed with the echo never answers, which shows up as a warning on every goal.
+
+Nothing else may be written to the port: the sketch only consumes one byte when it is
+not `'a'`, so a stray byte would misframe the next command. With `send_commands:=false`
+(simulation only) nothing is written at all.
 """
 
 import os
@@ -18,6 +26,13 @@ import threading
 import time
 
 import rclpy
+from colman_description.plates import (
+    CLOSED_BYTE,
+    CLOSED_PLATE_RAD,
+    OPEN_BYTE,
+    OPEN_PLATE_RAD,
+    PLATE_JOINT,
+)
 from control_msgs.action import GripperCommand
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -25,17 +40,21 @@ from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
-JOINT = "servotodrivegear"
-MIN_RAD = -2.735
-MAX_RAD = 0.06
+JOINT = PLATE_JOINT
+MIN_RAD = OPEN_PLATE_RAD  # the open end of the joint
+MAX_RAD = CLOSED_PLATE_RAD  # the closed end
 MAX_SPEED_RAD_S = 1.0
 TOLERANCE_RAD = 0.02
+CLOSE_BYTE = CLOSED_BYTE  # closes onto a cube; measured on the real gripper
 
 
 def encode_angle(rad):
-    """The two bytes the sketch expects: 'a', then 0 (open) .. 255 (closed)."""
+    """The two bytes the sketch expects: 'a', then OPEN_BYTE .. CLOSE_BYTE.
+
+    Checked on the real gripper: 0xff opens it and 0xa8 closes it onto a cube.
+    """
     fraction = (min(max(rad, MIN_RAD), MAX_RAD) - MIN_RAD) / (MAX_RAD - MIN_RAD)
-    return b"a" + bytes([round(fraction * 255)])
+    return b"a" + bytes([round(OPEN_BYTE - fraction * (OPEN_BYTE - CLOSE_BYTE))])
 
 
 class SerialPort:
@@ -69,16 +88,44 @@ class SerialPort:
         os.close(self.fd)
 
 
-class PicoLink:
-    """Writes the sketch's two-byte commands to any port with write()."""
+ECHO_TIMEOUT_S = 0.5  # how long to wait for the Pico to echo a command
 
-    def __init__(self, port, send_commands=True):
+
+class PicoLink:
+    """Writes the sketch's two-byte commands to any port with write() and read()."""
+
+    def __init__(self, port, send_commands=True, sleep=time.sleep):
         self.port = port
         self.send_commands = send_commands
+        self.sleep = sleep
 
     def send_target(self, rad):
-        if self.send_commands:
-            self.port.write(encode_angle(rad))
+        """Send the command. Returns the bytes sent, or None if nothing was written."""
+        if not self.send_commands:
+            return None
+        command = encode_angle(rad)
+        self.port.read()  # drop anything old, so a stale echo cannot match this command
+        self.port.write(command)
+        return command
+
+    def wait_for_echo(self, command, timeout_s=ECHO_TIMEOUT_S):
+        """(True, "") if the Pico echoed the command, else (False, why not).
+
+        An echo means the Pico received and applied the command. It does NOT say where
+        the plates are: the servo reports nothing, so that is not known.
+        """
+        received = b""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            received += self.port.read()
+            if command in received:
+                return True, ""
+            if time.monotonic() >= deadline:
+                break
+            self.sleep(0.005)
+        if received:
+            return False, f"the Pico answered {received!r}, not {command!r}"
+        return False, "the Pico did not answer"
 
 
 class ServoGripper(Node):
@@ -87,6 +134,8 @@ class ServoGripper(Node):
         self.declare_parameter("port", "/dev/ttyACM0")
         self.declare_parameter("send_commands", True)
         self.declare_parameter("publish_rate", 20.0)
+        # Check the Pico's echo of each command (needs the reflashed sketch).
+        self.declare_parameter("expect_echo", True)
         self.send_commands = self.get_parameter("send_commands").value
         if port is None and self.send_commands:
             port = SerialPort(self.get_parameter("port").value)
@@ -137,7 +186,23 @@ class ServoGripper(Node):
         target = min(max(goal_handle.request.command.position, MIN_RAD), MAX_RAD)
         with self.lock:
             self.target = target
-        self.link.send_target(target)
+        command = self.link.send_target(target)
+        self.get_logger().info(
+            f"gripper goal {target:+.3f} rad -> {encode_angle(target)!r}"
+            f" ({'sent' if self.send_commands else 'NOT sent, simulated'})"
+        )
+        if command is not None and self.get_parameter("expect_echo").value:
+            echoed, why = self.link.wait_for_echo(command)
+            if echoed:
+                self.get_logger().info(
+                    f"Pico echoed {command!r}: it received and applied the command "
+                    "(this does not say where the plates are)"
+                )
+            else:
+                self.get_logger().warn(
+                    f"No echo for {command!r}: {why}. The Pico may not have applied "
+                    "it, or its sketch was not reflashed with the echo."
+                )
         result = GripperCommand.Result()
         deadline = time.monotonic() + (MAX_RAD - MIN_RAD) / MAX_SPEED_RAD_S + 2.0
         while rclpy.ok() and time.monotonic() < deadline:

@@ -39,7 +39,7 @@ GRASP_SERVICE = "/grasp"
 RELEASE_SERVICE = "/release"
 TTS_TOPIC = "llm_response"
 JOINT_STATES_TOPIC = "/joint_states"
-IMAGE_TOPICS = ["/oakd_pro/rgb/image", "/overhead/rgb/image"]
+IMAGE_TOPICS = ["/wrist/rgb/image", "/overhead/rgb/image"]
 BASE_FRAME = "base_link"
 
 DEFAULT_TAGS = ["tag_1", "tag_2"]

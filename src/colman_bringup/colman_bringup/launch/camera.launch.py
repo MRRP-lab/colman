@@ -16,7 +16,7 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 # The colour image each camera publishes, which the viewer shows.
-IMAGE_TOPICS = {"wrist": "/oakd_pro/rgb/image", "overhead": "/overhead/rgb/image"}
+IMAGE_TOPICS = {"wrist": "/wrist/rgb/image", "overhead": "/overhead/rgb/image"}
 
 
 def make_actions(context):
@@ -39,14 +39,14 @@ def make_actions(context):
                     [FindPackageShare("colman_bringup"), "launch", "overhead.launch.py"]
                 )
             ),
-            launch_arguments={"apriltag": "false"}.items(),
+            launch_arguments={"apriltag": "false", "viewer": "false"}.items(),
         )
     actions = [publisher]
     if LaunchConfiguration("viewer").perform(context).lower() == "true":
         actions.append(
             Node(
-                package="rqt_image_view",
-                executable="rqt_image_view",
+                package="colman_perception",
+                executable="camera_viewer",
                 arguments=[IMAGE_TOPICS[camera]],
                 output="screen",
             )

@@ -16,12 +16,9 @@ conservative direction; low would put the fingertips into the table.
 
 from dataclasses import dataclass
 
+from colman_description.plates import HELD_PLATE_RAD, OPEN_PLATE_RAD, PLATE_JOINT
 from colman_description.tools import tip_link
 from colman_description.workcell import CUBE_SIZE_M
-
-OPEN_PLATE_RAD = -2.735  # servotodrivegear fully open: 79.5 mm between the pads
-HELD_PLATE_RAD = -1.084  # servotodrivegear with the pads 50 mm apart (on a cube)
-PLATE_JOINT = "servotodrivegear"
 
 CUSTOM_GRASP_ABOVE_MIDDLE_M = 0.005
 CUSTOM_DROP_CLEARANCE_M = 0.003  # the cube is let go this far above what it sits on
@@ -64,6 +61,7 @@ class ToolProfile:
     open_plates: dict  # joint values to plan with while the plates are open (or None)
     held_plates: dict  # ... while they are closed on a cube (or None)
     squares_cube: bool  # the plates turn a held cube square with the tool
+    pick_radial_offset_m: float = 0.0  # shift picks and places away from the base
 
 
 SUCTION = ToolProfile(

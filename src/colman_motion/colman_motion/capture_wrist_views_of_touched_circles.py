@@ -100,13 +100,13 @@ class Sweep(Node):
         self.info = None
         self.create_subscription(
             Image,
-            "/oakd_pro/rgb/image",
+            "/wrist/rgb/image",
             lambda m: setattr(self, "image", (time.time(), m)),
             qos_profile_sensor_data,
         )
         self.create_subscription(
             CameraInfo,
-            "/oakd_pro/rgb/camera_info",
+            "/wrist/rgb/camera_info",
             lambda m: setattr(self, "info", m),
             qos_profile_sensor_data,
         )
