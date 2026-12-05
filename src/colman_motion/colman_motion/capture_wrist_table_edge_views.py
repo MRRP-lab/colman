@@ -99,20 +99,20 @@ class Recorder(Node):
         self.depths = []
         self.collecting = False
         self.create_subscription(
-            Image, "/oakd_pro/rgb/image", self.rgb_cb, qos_profile_sensor_data
+            Image, "/wrist/rgb/image", self.rgb_cb, qos_profile_sensor_data
         )
         self.create_subscription(
-            Image, "/oakd_pro/depth/image", self.depth_cb, qos_profile_sensor_data
+            Image, "/wrist/depth/image", self.depth_cb, qos_profile_sensor_data
         )
         self.create_subscription(
             CameraInfo,
-            "/oakd_pro/rgb/camera_info",
+            "/wrist/rgb/camera_info",
             self.rgb_info_cb,
             qos_profile_sensor_data,
         )
         self.create_subscription(
             CameraInfo,
-            "/oakd_pro/depth/camera_info",
+            "/wrist/depth/camera_info",
             self.depth_info_cb,
             qos_profile_sensor_data,
         )
@@ -152,11 +152,11 @@ class Recorder(Node):
             time.sleep(0.1)
         missing = []
         if self.image_age() >= MAX_IMAGE_AGE_S:
-            missing.append("/oakd_pro/rgb/image")
+            missing.append("/wrist/rgb/image")
         if self.rgb_k is None:
-            missing.append("/oakd_pro/rgb/camera_info")
+            missing.append("/wrist/rgb/camera_info")
         if self.depth_k is None:
-            missing.append("/oakd_pro/depth/camera_info")
+            missing.append("/wrist/depth/camera_info")
         with self.lock:
             self.depths = []
         self.collecting = True
@@ -170,7 +170,7 @@ class Recorder(Node):
         with self.lock:
             count = len(self.depths)
         if count < DEPTH_FRAMES:
-            missing.append(f"/oakd_pro/depth/image ({count}/{DEPTH_FRAMES} frames)")
+            missing.append(f"/wrist/depth/image ({count}/{DEPTH_FRAMES} frames)")
         if missing:
             raise SweepError(
                 "The camera is not publishing: "

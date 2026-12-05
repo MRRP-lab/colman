@@ -67,7 +67,7 @@
 <text x="145" y="588.5" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">sim: Gazebo → ros_gz_bridge</text>
 <polygon points="405,510.0 530.0,565 405,620.0 280.0,565" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
 <text x="405" y="560.5" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">Camera picture</text>
-<text x="405" y="580.5" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">/oakd_pro/rgb/image</text>
+<text x="405" y="580.5" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">/wrist/rgb/image</text>
 <rect x="550.0" y="529.0" width="200" height="72" rx="12" fill="white" stroke="#1e293b" stroke-width="1.6"/>
 <text x="650" y="561.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="middle">Tag finder</text>
 <text x="650" y="581.0" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">apriltag (apriltag_ros)</text>
@@ -118,7 +118,7 @@
 <text x="56" y="1175" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1e293b" text-anchor="start">•  Object spotter: runs YOLO on the camera picture; nothing reads its output yet</text>
 <text x="1310" y="1175" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end">yolo_node → /yolo/annotated</text>
 <text x="56" y="1205" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1e293b" text-anchor="start">•  3D depth from the two side cameras; sim only, nothing reads it yet</text>
-<text x="1310" y="1205" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end">depth.launch.py → /oakd_pro/depth/points2</text>
+<text x="1310" y="1205" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end">depth.launch.py → /wrist/depth/points2</text>
 <text x="56" y="1235" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1e293b" text-anchor="start">•  Camera calibration: records arm + tag poses to work out where the camera is mounted</text>
 <text x="1310" y="1235" font-family="Menlo, monospace" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end">eye_in_hand → calib_samples.npz → hand_eye_solve.py</text>
 <text x="56" y="1265" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1e293b" text-anchor="start">•  Sim-only path planner with a 3D viewer, for planning by hand in RViz</text>

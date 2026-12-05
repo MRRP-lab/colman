@@ -88,7 +88,7 @@ def test_overhead_launch_builds_camera_and_tf_nodes():
 @pytest.mark.parametrize(
     "camera, node_name, ns",
     [
-        ("wrist", "apriltag", "/oakd_pro"),
+        ("wrist", "apriltag", "/wrist"),
         ("overhead", "apriltag_overhead", "/overhead"),
     ],
 )

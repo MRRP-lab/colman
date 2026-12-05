@@ -32,7 +32,7 @@ Useful flags: `--skip STEP` (repeatable, e.g. `--skip driver_recovery`), `--tags
 
 | Step | Passes when |
 | --- | --- |
-| preflight | `/move_to`, `/pick`, `/place` servers and `/stop`, `/resume`, `/grasp`, `/release` services exist; something listens on `llm_response`; `/joint_states`, `/oakd_pro/rgb/image` and `/overhead/rgb/image` publish; every `--tags` tag has a TF to `base_link`; `/release` (vacuum off) answers |
+| preflight | `/move_to`, `/pick`, `/place` servers and `/stop`, `/resume`, `/grasp`, `/release` services exist; something listens on `llm_response`; `/joint_states`, `/wrist/rgb/image` and `/overhead/rgb/image` publish; every `--tags` tag has a TF to `base_link`; `/release` (vacuum off) answers |
 | home | `MoveTo home` succeeds |
 | check_tags | expected tags are visible with the arm at home |
 | pick | `Pick` of `--pick-tag` succeeds |

@@ -28,7 +28,7 @@ class DetectionNode(Node):
         self.latest_header = None
 
         # each time a camera info message arrives, run image callback
-        self.create_subscription(Image, "/oakd_pro/rgb/image", self.image_callback, 10)
+        self.create_subscription(Image, "/wrist/rgb/image", self.image_callback, 10)
         self.model = YOLO("yolo11m-seg.pt")
 
         # 20hz

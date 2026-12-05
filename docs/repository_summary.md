@@ -131,12 +131,12 @@ It accepts one goal at a time and rejects goals while stopped. `pixi run driver`
 The camera node publishes:
 
 ```text
-/oakd_pro/rgb/image
-/oakd_pro/rgb/camera_info
-/oakd_pro/left/image
-/oakd_pro/right/image
-/oakd_pro/left/camera_info_raw
-/oakd_pro/right/camera_info_raw
+/wrist/rgb/image
+/wrist/rgb/camera_info
+/wrist/left/image
+/wrist/right/image
+/wrist/left/camera_info_raw
+/wrist/right/camera_info_raw
 ```
 
 The relevant code is in:
@@ -251,7 +251,7 @@ Saying "stop", "halt", "freeze", "cancel", "abort", "hold still", "stay still", 
 | Kokoro speech output | Publishes `std_msgs/msg/Bool` on `tts_speaking` | Indicates when speech playback is active |
 | Camera publisher | Publishes `sensor_msgs/msg/Image` | RGB/stereo camera images |
 | Camera publisher | Publishes `sensor_msgs/msg/CameraInfo` | The camera's factory lens intrinsics (focal length, principal point, distortion) |
-| YOLO node (optional; `pixi run -e yolo sim-yolo`) | Subscribes to `/oakd_pro/rgb/image` | Runs object detection |
+| YOLO node (optional; `pixi run -e yolo sim-yolo`) | Subscribes to `/wrist/rgb/image` | Runs object detection |
 | YOLO node (optional) | Publishes `/yolo/annotated` | Annotated image visualization |
 | AprilTag node | Subscribes to camera image/camera info | Detects AprilTags |
 | AprilTag/TF | Publishes TF frames | Makes tag locations available to motion code |
