@@ -9,13 +9,13 @@ A repeatable reliability run for the real UR3e. It is not part of CI. `scripts/h
 3. Read the plan first. It sends nothing:
 
 ```bash
-pixi run hil-check --dry-run --cycles 3
+pixi run hil-plan
 ```
 
 4. Run for real:
 
 ```bash
-pixi run hil-check --i-am-at-the-robot --cycles 3
+pixi run hil-run
 ```
 
 Useful flags: `--skip STEP` (repeatable, e.g. `--skip driver_recovery`), `--tags tag_1,tag_2,tag_5`, `--pick-tag`, `--place-tag`, `--stop-delay SECONDS`, `--stop-target POSE`, `--speak` (announce progress on `llm_response`), `--results-dir`.
